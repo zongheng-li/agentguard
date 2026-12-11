@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+models/
+*.egg-info/
+.DS_Store
+results/cache/
+.claude/
+results/*/runs.jsonl
+results/train.log

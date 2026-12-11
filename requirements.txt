@@ -1,0 +1,9 @@
+# Lower bounds are the versions this project was developed and tested with (Python 3.13, macOS, Apple Silicon).
+torch>=2.15
+transformers>=5.27
+scikit-learn>=1.10
+numpy>=2.5
+openai>=3.66
+anthropic>=2.20
+python-dotenv>=1.2
+pytest>=9.2

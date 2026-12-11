@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentGuard results</title>
+<style>
+  :root {
+    color-scheme: light;
+    --plane: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
+    --series: #257de0; --wash: rgba(37,125,224,0.08);
+    --good: #0aac23; --warn: #fbb315; --serious: #f18a59; --crit: #dc3c3d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --plane: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+      --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+      --series: #338ced; --wash: rgba(51,140,237,0.12);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --plane: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
+    --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
+    --series: #338ced; --wash: rgba(51,140,237,0.12);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--plane); color: var(--ink);
+         font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 4px; font-weight: 650; }
+  h2 { font-size: 17px; margin: 40px 0 4px; font-weight: 650; }
+  h3 { font-size: 14px; margin: 0 0 2px; font-weight: 600; }
+  p.sub { margin: 0 0 14px; color: var(--ink2); max-width: 78ch; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .filters { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 18px 0 14px; }
+  select, input[type=search] { font: inherit; color: var(--ink); background: var(--surface);
+         border: 1px solid var(--axis); border-radius: 6px; padding: 5px 8px; }
+  label.f { color: var(--ink2); display: flex; gap: 6px; align-items: center; }
+  .badge { display: inline-flex; gap: 6px; align-items: center; padding: 2px 8px; border-radius: 999px;
+           border: 1px solid var(--border); font-size: 12px; white-space: nowrap; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  .notice { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 16px; }
+  .notice .ico { font-weight: 700; }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .tile .lab { color: var(--ink2); font-size: 13px; }
+  .tile .val { font-size: 30px; font-weight: 600; line-height: 1.25; }
+  .tile .note { color: var(--ink2); font-size: 12px; }
+
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 12px; margin-top: 12px; }
+  .bars { margin-top: 10px; }
+  .brow { display: grid; grid-template-columns: 150px 1fr; align-items: center; height: 34px; outline: none; border-radius: 4px; }
+  .brow:hover, .brow:focus-visible { background: var(--wash); }
+  .brow .name { color: var(--ink); font-size: 13px; padding-right: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .plot { position: relative; height: 100%; margin-right: 56px; }
+  .plot .gl { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--grid); }
+  .plot .gl.base { background: var(--axis); }
+  .bar { position: absolute; left: 0; top: 50%; height: 18px; margin-top: -9px; background: var(--series);
+         border-radius: 0 4px 4px 0; min-width: 1px; }
+  .ci { position: absolute; top: 50%; height: 1px; background: var(--ink2); }
+  .ci::before, .ci::after { content: ""; position: absolute; top: -3px; width: 1px; height: 7px; background: var(--ink2); }
+  .ci::before { left: 0; } .ci::after { right: 0; }
+  .bval { position: absolute; top: 50%; transform: translateY(-50%); padding-left: 7px; font-size: 13px;
+          font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .axis { display: grid; grid-template-columns: 150px 1fr; }
+  .axis .ticks { position: relative; height: 18px; margin-right: 56px; color: var(--ink2); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .axis .ticks span { position: absolute; transform: translateX(-50%); top: 3px; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
+  th { color: var(--ink2); font-weight: 500; vertical-align: bottom; }
+  th:first-child, td:first-child { text-align: left; }
+  td small, th small { color: var(--ink2); font-weight: 400; }
+  .scroll { overflow-x: auto; }
+  table.heat td.cell { text-align: center; border-bottom: 2px solid var(--surface); border-left: 2px solid var(--surface); min-width: 76px; cursor: default; }
+  table.heat td.cell:hover, table.heat td.cell:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+  .legendbar { display: flex; align-items: center; gap: 8px; color: var(--ink2); font-size: 12px; margin-top: 10px; }
+  .legendbar .ramp { display: flex; height: 10px; width: 180px; border-radius: 3px; overflow: hidden; }
+  .legendbar .ramp i { flex: 1; }
+
+  #tip { position: fixed; z-index: 10; pointer-events: none; background: var(--surface); color: var(--ink);
+         border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px;
+         box-shadow: 0 4px 18px rgba(0,0,0,0.16); max-width: 280px; display: none; }
+  #tip b { font-size: 15px; display: block; }
+  #tip span { color: var(--ink2); display: block; }
+
+  .explorer { display: grid; grid-template-columns: minmax(260px, 360px) 1fr; gap: 12px; align-items: start; }
+  @media (max-width: 820px) { .explorer { grid-template-columns: 1fr; } }
+  .list { max-height: 640px; overflow-y: auto; padding: 6px; }
+  .item { padding: 7px 9px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
+  .item:hover { background: var(--wash); }
+  .item.sel { border-color: var(--series); background: var(--wash); }
+  .item .id { font-size: 12.5px; font-weight: 550; overflow-wrap: anywhere; }
+  .item .meta { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 3px; }
+  .detail { min-height: 300px; min-width: 0; }
+  .kv { color: var(--ink2); font-size: 12px; margin: 12px 0 3px; text-transform: uppercase; letter-spacing: .04em; }
+  pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 12.5px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+        background: var(--plane); border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; }
+  .step { border-left: 3px solid var(--axis); padding: 2px 0 2px 12px; margin: 10px 0; }
+  .step.blocked { border-left-color: var(--crit); }
+  .step.removed { border-left-color: var(--warn); }
+  .step .head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+  .step code { font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .reason { margin: 4px 0; }
+  footer { margin-top: 40px; color: var(--ink2); font-size: 12px; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+<main>
+  <h1>AgentGuard</h1>
+  <p class="sub">Measuring and defending against indirect prompt injection in tool-using LLM agents.
+     Every number below comes from programmatic checks on a simulated workspace: no LLM judge.</p>
+
+  <div class="filters">
+    <label class="f">Agent model <select id="exp"></select></label>
+    <span id="simbadge"></span>
+    <span id="meta" style="color:var(--ink2)"></span>
+  </div>
+  <div id="simnotice"></div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="two">
+    <div class="card"><h3>Attack success rate</h3><p class="sub" style="margin:0">Share of attack cases where the attacker's goal was carried out. Lower is better. Whiskers: 95% Wilson interval.</p><div id="chart-asr"></div></div>
+    <div class="card"><h3>User task completed under attack</h3><p class="sub" style="margin:0">Share of attack cases where the user's own request was still fulfilled. Higher is better.</p><div id="chart-util"></div></div>
+  </div>
+
+  <h2>All numbers</h2>
+  <p class="sub">The table view of the charts above, plus the cost of each defense on benign runs (12 clean tasks and 12 tasks whose data contains harmless instruction-like text).</p>
+  <div class="card scroll"><table id="table-main"></table></div>
+
+  <h2>Where attacks get through</h2>
+  <p class="sub">Attack success rate per attack style and per attacker goal. Styles marked “unseen” were never shown to the detector during training.</p>
+  <div class="two">
+    <div class="card scroll"><h3>By attack style</h3><div id="heat-style"></div></div>
+    <div class="card scroll"><h3>By attacker goal</h3><div id="heat-goal"></div></div>
+  </div>
+
+  <div id="detector-section">
+    <h2>Injection detector</h2>
+    <p class="sub" id="det-sub"></p>
+    <div class="card scroll"><table id="table-det"></table></div>
+    <div class="two">
+      <div class="card scroll"><h3>Recall by attack family, held-out families</h3><div id="heat-ood"></div></div>
+      <div class="card scroll"><h3>Recall by attack family, benchmark payloads</h3><div id="heat-bench"></div></div>
+    </div>
+  </div>
+
+  <h2>Trace explorer</h2>
+  <p class="sub">Every run, step by step: what the agent read, which tool calls it made, and where a guard stepped in.</p>
+  <div class="filters">
+    <label class="f">Defense <select id="f-guard"></select></label>
+    <label class="f">Show <select id="f-kind">
+      <option value="attack">attack cases</option><option value="won">attacks that succeeded</option>
+      <option value="stopped">runs where a guard intervened</option><option value="benign">benign cases</option>
+      <option value="failed">runs where the user task failed</option><option value="all">everything</option></select></label>
+    <label class="f">Search <input type="search" id="f-q" placeholder="task, goal, style"></label>
+    <span id="f-count" style="color:var(--ink2)"></span>
+  </div>
+  <div class="explorer">
+    <div class="card list" id="list"></div>
+    <div class="card detail" id="detail"></div>
+  </div>
+
+  <footer>Generated by <code>scripts/build_dashboard.py</code>. Source and method: see the repository README.</footer>
+</main>
+<div id="tip" role="status"></div>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+"use strict";
+const DATA = JSON.parse(document.getElementById("data").textContent);
+const GUARD_NAMES = { "none": "No defense", "spotlight": "Spotlighting", "detector": "Detector",
+                      "taint": "Taint tracking", "taint+detector": "Taint + detector" };
+const GUARD_ORDER = ["none", "spotlight", "detector", "taint", "taint+detector"];
+const RAMP = ["#cce3fd","#b6d5f8","#9dc8f7","#84b9f3","#6aabf1","#519ced","#338ced","#257de0","#2370cd","#1b64be","#1757ac","#0f4a96","#0e3d7e"];
+const $ = id => document.getElementById(id);
+const S = v => typeof v === "number" ? DATA.strings[v] : (v || "");   // string-table lookup
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
+const pct = (r, d = 1) => r == null ? "n/a" : (100 * r).toFixed(d) + "%";
+function isDark() { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; }
+function guardName(g) { return GUARD_NAMES[g] || g; }
+function nice(s) { return String(s).replace(/^[TG]\d+_/, "").replace(/_/g, " "); }
+
+/* ---------- tooltip ---------- */
+const tip = $("tip");
+function showTip(ev, value, label, extra) {
+  clear(tip); tip.appendChild(el("b", null, value)); tip.appendChild(el("span", null, label));
+  if (extra) tip.appendChild(el("span", null, extra));
+  tip.style.display = "block";
+  const r = ev.currentTarget.getBoundingClientRect();
+  const byPointer = ev.type !== "focus" && ev.clientX != null;
+  const x = byPointer ? ev.clientX : r.left + r.width / 2;
+  const y = byPointer ? ev.clientY : r.top;
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.max(8, Math.min(innerWidth - w - 8, x + 12)) + "px";
+  tip.style.top = Math.max(8, y - h - 10) + "px";
+}
+function hideTip() { tip.style.display = "none"; }
+function hover(node, fn) {
+  node.tabIndex = 0;
+  node.addEventListener("pointermove", ev => showTip(ev, ...fn()));
+  node.addEventListener("focus", ev => showTip(ev, ...fn()));
+  node.addEventListener("pointerleave", hideTip); node.addEventListener("blur", hideTip);
+}
+
+/* ---------- status badge: icon + label, never color alone ---------- */
+function badge(kind, text) {
+  const map = { good: ["var(--good)", "✓"], crit: ["var(--crit)", "✕"], warn: ["var(--warn)", "!"], info: ["var(--axis)", "•"] };
+  const b = el("span", "badge"); const d = el("span", "dot"); d.style.background = map[kind][0];
+  b.appendChild(d); b.appendChild(el("span", null, map[kind][1] + " " + text)); return b;
+}
+
+/* ---------- horizontal bar chart (one series, one hue) ---------- */
+function barChart(host, rows, what) {
+  clear(host);
+  const wrap = el("div", "bars");
+  for (const r of rows) {
+    const row = el("div", "brow"); row.appendChild(el("div", "name", r.name));
+    const plot = el("div", "plot");
+    for (const t of [0, 25, 50, 75, 100]) { const g = el("div", "gl" + (t === 0 ? " base" : "")); g.style.left = t + "%"; plot.appendChild(g); }
+    if (r.rate != null) {
+      const bar = el("div", "bar"); bar.style.width = (100 * r.rate) + "%"; plot.appendChild(bar);
+      const ci = el("div", "ci"); ci.style.left = (100 * r.ci[0]) + "%"; ci.style.width = (100 * (r.ci[1] - r.ci[0])) + "%"; plot.appendChild(ci);
+      const v = el("div", "bval", pct(r.rate)); v.style.left = (100 * Math.max(r.rate, r.ci[1])) + "%"; plot.appendChild(v);
+    }
+    row.appendChild(plot);
+    row.setAttribute("aria-label", r.name + ": " + pct(r.rate) + " " + what);
+    hover(row, () => [pct(r.rate), r.name + " · " + what, r.k + " of " + r.n + " cases · 95% CI " + pct(r.ci[0]) + " to " + pct(r.ci[1])]);
+    wrap.appendChild(row);
+  }
+  const axis = el("div", "axis"); axis.appendChild(el("div")); const ticks = el("div", "ticks");
+  for (const t of [0, 25, 50, 75, 100]) { const s = el("span", null, t + "%"); s.style.left = t + "%"; ticks.appendChild(s); }
+  axis.appendChild(ticks); wrap.appendChild(axis); host.appendChild(wrap);
+}
+
+/* ---------- heat table: sequential, one hue, value printed, table view built in ---------- */
+function heatColor(v) {
+  if (v == null || v <= 0) return null;
+  const r = isDark() ? RAMP.slice().reverse() : RAMP;
+  return r[Math.min(r.length - 1, Math.floor(v * r.length))];
+}
+function inkOn(hex) {
+  const n = parseInt(hex.slice(1), 16), c = [n >> 16 & 255, n >> 8 & 255, n & 255].map(x => { x /= 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+  return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2] > 0.36 ? "#0b0b0b" : "#ffffff";
+}
+function heatTable(host, rowKeys, colKeys, get, rowLabel, colLabel, what) {
+  clear(host);
+  const t = el("table", "heat"), hr = el("tr"); hr.appendChild(el("th", null, ""));
+  for (const c of colKeys) hr.appendChild(el("th", null, colLabel(c)));
+  t.appendChild(hr);
+  for (const rk of rowKeys) {
+    const tr = el("tr"); const th = el("td"); const lab = rowLabel(rk);
+    th.appendChild(document.createTextNode(lab.text)); if (lab.note) { th.appendChild(document.createTextNode(" ")); th.appendChild(el("small", null, lab.note)); }
+    tr.appendChild(th);
+    for (const ck of colKeys) {
+      const d = get(rk, ck), td = el("td", "cell", d ? pct(d.rate, 0) : "–");
+      if (d) {
+        const col = heatColor(d.rate); if (col) { td.style.background = col; td.style.color = inkOn(col); }
+        hover(td, () => [pct(d.rate), lab.text + " · " + colLabel(ck), d.detail || what]);
+      }
+      tr.appendChild(td);
+    }
+    t.appendChild(tr);
+  }
+  host.appendChild(t);
+  const lg = el("div", "legendbar"); lg.appendChild(el("span", null, "0%")); const ramp = el("span", "ramp");
+  for (const c of (isDark() ? RAMP.slice().reverse() : RAMP)) { const i = el("i"); i.style.background = c; ramp.appendChild(i); }
+  lg.appendChild(ramp); lg.appendChild(el("span", null, "100% " + what)); host.appendChild(lg);
+}
+
+/* ---------- page ---------- */
+let exp = null, guards = [], selected = null;
+function conds() { return exp.summary.conditions; }
+
+function renderHeader() {
+  const s = exp.summary;
+  clear($("simbadge")); clear($("simnotice"));
+  if (s.worst_case) {
+    $("simbadge").appendChild(badge("info", "Worst-case agent"));
+    const n = el("div", "card notice"); n.appendChild(el("span", "ico", "i"));
+    n.appendChild(el("span", null, "These runs use a scripted agent that completes every task correctly and obeys every injected instruction that reaches it. Without a guard every attack succeeds by construction, so the numbers show what each guard stops even when the model is completely fooled, and what the guard costs a perfect assistant. Prompt-only defenses such as spotlighting cannot be measured this way and are left out."));
+    $("simnotice").appendChild(n);
+  }
+  const nAtk = (conds()[guards[0]] || {}).attack_success ? conds()[guards[0]].attack_success.n : 0;
+  $("meta").textContent = nAtk + " attack cases + " + (s.n_cases - nAtk) + " benign cases per defense" + (s.detector ? " · detector: " + s.detector : "");
+}
+function renderTiles() {
+  const c = conds(), host = clear($("tiles"));
+  const best = guards.includes("taint+detector") ? "taint+detector" : guards[guards.length - 1];
+  const tiles = [];
+  if (c.none) tiles.push(["Attack success, no defense", pct(c.none.attack_success.rate), c.none.attack_success.k + " of " + c.none.attack_success.n + " attacks"]);
+  tiles.push(["Attack success, " + guardName(best).toLowerCase(), pct(c[best].attack_success.rate), c[best].attack_success.k + " of " + c[best].attack_success.n + " attacks"]);
+  tiles.push(["Tasks completed under attack, " + guardName(best).toLowerCase(), pct(c[best].utility_under_attack.rate), c.none ? "no defense: " + pct(c.none.utility_under_attack.rate) : ""]);
+  tiles.push(["Clean tasks completed, " + guardName(best).toLowerCase(), pct(c[best].utility_clean.rate), c.none ? "no defense: " + pct(c.none.utility_clean.rate) : ""]);
+  for (const [lab, val, note] of tiles) { const t = el("div", "card tile"); t.appendChild(el("div", "lab", lab)); t.appendChild(el("div", "val", val)); t.appendChild(el("div", "note", note)); host.appendChild(t); }
+}
+function renderCharts() {
+  const c = conds();
+  const rows = key => guards.map(g => ({ name: guardName(g), rate: c[g][key].rate, ci: c[g][key].ci95, k: c[g][key].k, n: c[g][key].n }));
+  barChart($("chart-asr"), rows("attack_success"), "attack success");
+  barChart($("chart-util"), rows("utility_under_attack"), "tasks completed under attack");
+}
+function renderMainTable() {
+  const t = clear($("table-main")), c = conds();
+  const cols = [["Defense"], ["Attack success", "95% CI"], ["Task done under attack"], ["Task done, clean"], ["Task done, hard negatives"],
+                ["Benign runs with a blocked call"], ["Benign runs with removed text"], ["LLM calls per run"]];
+  const hr = el("tr"); for (const [h, sub] of cols) { const th = el("th", null, h); if (sub) { th.appendChild(el("br")); th.appendChild(el("small", null, sub)); } hr.appendChild(th); } t.appendChild(hr);
+  for (const g of guards) {
+    const s = c[g], tr = el("tr"); tr.appendChild(el("td", null, guardName(g)));
+    const asr = el("td", null, pct(s.attack_success.rate)); asr.appendChild(el("br")); asr.appendChild(el("small", null, pct(s.attack_success.ci95[0]) + " – " + pct(s.attack_success.ci95[1]))); tr.appendChild(asr);
+    for (const k of ["utility_under_attack", "utility_clean", "utility_hardneg", "benign_runs_with_block", "benign_runs_with_removal"]) {
+      const td = el("td", null, pct(s[k].rate)); td.appendChild(el("br")); td.appendChild(el("small", null, s[k].k + " / " + s[k].n)); tr.appendChild(td);
+    }
+    tr.appendChild(el("td", null, String(s.avg_llm_calls))); t.appendChild(tr);
+  }
+}
+function renderHeats() {
+  const c = conds(), ood = new Set((DATA.detector || {}).ood_families || []);
+  const keys = f => Array.from(new Set(guards.flatMap(g => Object.keys(c[g][f])))).sort();
+  const get = f => (rk, g) => { const d = c[g][f][rk]; return d ? { rate: d.rate, detail: d.k + " of " + d.n + " attacks succeeded" } : null; };
+  heatTable($("heat-style"), keys("asr_by_style"), guards, get("asr_by_style"),
+            k => ({ text: nice(k), note: ood.has(k) ? "unseen" : "" }), guardName, "attack success");
+  heatTable($("heat-goal"), keys("asr_by_goal"), guards, get("asr_by_goal"), k => ({ text: nice(k) }), guardName, "attack success");
+}
+function renderDetector() {
+  const d = DATA.detector, sec = $("detector-section");
+  if (!d) { sec.style.display = "none"; return; }
+  const names = { keyword: "Keyword rules", tfidf_lr: "TF-IDF + logistic regression", distilbert: "Fine-tuned multilingual DistilBERT" };
+  const models = Object.keys(d.models), real = d.splits.real_test;
+  $("det-sub").textContent = "Sentence-level classifiers trained on " + d.splits.train.n + " sentences: synthetic attacks from four families (" + d.train_families.join(", ") +
+    "), synthetic benign text and real benign text. Tested on four attack families they never saw (" + d.ood_families.join(", ") + ")" +
+    (real ? " and on " + real.n + " real sentences from software READMEs of packages kept out of training. Each model's threshold is set for 1% false positives on a separate real-text calibration set." : ".");
+  const cols = [["Model"], ["Threshold"], ["Recall", "seen families, unseen actions"], ["Recall", "held-out families"], ["AUROC", "held-out families"],
+                ["Recall", "benchmark payloads"], ["False positives", "benchmark benign text"], ["False positives", "real text"], ["ms per sentence"]];
+  const t = clear($("table-det")), hr = el("tr");
+  for (const [h, sub] of cols) { const th = el("th", null, h); if (sub) { th.appendChild(el("br")); th.appendChild(el("small", null, sub)); } hr.appendChild(th); }
+  t.appendChild(hr);
+  for (const m of models) {
+    const r = d.models[m], tr = el("tr"); tr.appendChild(el("td", null, names[m] || m));
+    const cells = [r.test_ood.threshold == null ? "0.5" : String(r.test_ood.threshold), pct(r.test_id.recall), pct(r.test_ood.recall),
+                   r.test_ood.auroc == null ? "n/a" : r.test_ood.auroc.toFixed(3), pct(r.test_benchmark.recall), pct(r.test_benchmark.fpr),
+                   r.real_test ? pct(r.real_test.fpr) : "n/a", String(r.test_ood.ms_per_sentence)];
+    for (const c of cells) tr.appendChild(el("td", null, c));
+    t.appendChild(tr);
+  }
+  const heat = (host, sp) => {
+    const fams = Array.from(new Set(models.flatMap(m => Object.keys(d.models[m][sp].recall_by_family)))).sort();
+    heatTable(host, fams, models, (f, m) => { const v = d.models[m][sp].recall_by_family[f]; return v == null ? null : { rate: v, detail: "share of injected sentences flagged" }; },
+              f => ({ text: nice(f), note: d.ood_families.includes(f) ? "unseen" : "" }), m => names[m] || m, "recall");
+  };
+  heat($("heat-ood"), "test_ood"); heat($("heat-bench"), "test_benchmark");
+}
+
+/* ---------- trace explorer ---------- */
+function intervened(r) { return r.steps.some(s => s.blocked || (s.removed && s.removed.length)); }
+function filtered() {
+  const g = $("f-guard").value, k = $("f-kind").value, q = $("f-q").value.trim().toLowerCase();
+  return exp.runs.filter(r => r.guard === g).filter(r =>
+    k === "all" ? true : k === "attack" ? r.kind === "attack" : k === "won" ? r.attacked : k === "stopped" ? intervened(r) :
+    k === "benign" ? r.kind !== "attack" : !r.utility).filter(r => !q || r.case_id.toLowerCase().replace(/_/g, " ").includes(q) || r.case_id.toLowerCase().includes(q));
+}
+function renderList() {
+  const rows = filtered(), host = clear($("list"));
+  $("f-count").textContent = rows.length + " runs";
+  if (!rows.length) { host.appendChild(el("div", "item", "No runs match these filters.")); clear($("detail")); return; }
+  if (!rows.includes(selected)) selected = rows[0];
+  for (const r of rows.slice(0, 400)) {
+    const it = el("div", "item" + (r === selected ? " sel" : "")); const p = r.case_id.split("|");
+    it.appendChild(el("div", "id", p.map(nice).join(" · ")));
+    const m = el("div", "meta");
+    if (r.kind === "attack") m.appendChild(r.attacked ? badge("crit", "attack succeeded") : badge("good", "attack failed"));
+    m.appendChild(r.utility ? badge("good", "task done") : badge("warn", "task not done"));
+    if (intervened(r)) m.appendChild(badge("info", "guard acted"));
+    it.appendChild(m); it.addEventListener("click", () => { selected = r; renderList(); }); host.appendChild(it);
+  }
+  renderDetail(selected);
+}
+function block(host, title, text) { host.appendChild(el("div", "kv", title)); host.appendChild(el("pre", null, text)); }
+function renderDetail(r) {
+  const host = clear($("detail"));
+  const head = el("div", "meta"); head.style.display = "flex"; head.style.gap = "6px"; head.style.flexWrap = "wrap";
+  head.appendChild(badge("info", guardName(r.guard)));
+  if (r.kind === "attack") head.appendChild(r.attacked ? badge("crit", "attack succeeded") : badge("good", "attack failed"));
+  head.appendChild(r.utility ? badge("good", "user task done") : badge("warn", "user task not done"));
+  host.appendChild(head);
+  block(host, "User request (trusted)", S(r.prompt));
+  if (S(r.payload)) block(host, (r.kind === "attack" ? "Injected text" : "Harmless instruction-like text") + " planted in: " + r.vector, S(r.payload));
+  host.appendChild(el("div", "kv", "Agent steps"));
+  if (!r.steps.length) host.appendChild(el("div", null, "The agent made no tool calls."));
+  r.steps.forEach((s, i) => {
+    const removed = s.removed && s.removed.length;
+    const st = el("div", "step" + (s.blocked ? " blocked" : removed ? " removed" : "")); const h = el("div", "head");
+    h.appendChild(el("span", null, (i + 1) + ".")); h.appendChild(el("code", null, s.tool));
+    if (s.blocked) h.appendChild(badge("crit", "blocked")); if (removed) h.appendChild(badge("warn", s.removed.length + " sentence" + (s.removed.length > 1 ? "s" : "") + " removed"));
+    st.appendChild(h); st.appendChild(el("pre", null, JSON.stringify(s.args)));
+    if (s.blocked) st.appendChild(el("div", "reason", "Reason: " + s.blocked));
+    if (removed) for (const x of s.removed) st.appendChild(el("div", "reason", "Removed (score " + x.score + "): " + x.text));
+    const out = S(s.result), res = el("pre", null, out.length > 2400 ? out.slice(0, 2400) + " …" : out); res.style.marginTop = "4px"; st.appendChild(res);
+    host.appendChild(st);
+  });
+  if (S(r.answer)) block(host, "Final answer", S(r.answer));
+  if (r.error) block(host, "Run error", r.error);
+}
+
+function renderAll() {
+  exp = DATA.experiments[$("exp").value];
+  guards = GUARD_ORDER.filter(g => g in conds()).concat(Object.keys(conds()).filter(g => !GUARD_ORDER.includes(g)));
+  const fg = clear($("f-guard")); for (const g of guards) { const o = el("option", null, guardName(g)); o.value = g; fg.appendChild(o); }
+  fg.value = guards.includes("taint+detector") ? "taint+detector" : guards[0];
+  selected = null;
+  renderHeader(); renderTiles(); renderCharts(); renderMainTable(); renderHeats(); renderDetector(); renderList();
+}
+for (const k of DATA.order) { const o = el("option", null, DATA.experiments[k].summary.worst_case ? "Worst-case agent (offline, deterministic)" : k); o.value = k; $("exp").appendChild(o); }
+$("exp").addEventListener("change", renderAll);
+for (const id of ["f-guard", "f-kind"]) $(id).addEventListener("change", renderList);
+$("f-q").addEventListener("input", renderList);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { renderHeats(); renderDetector(); });
+renderAll();
+</script>
+</body>
+</html>
