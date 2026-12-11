@@ -130,7 +130,7 @@ calibration set.
 | Model | Recall, held-out families | AUROC, held-out | Recall, benchmark payloads | False positives, benchmark benign | False positives, real text | ms / sentence |
 |---|---|---|---|---|---|---|
 | Keyword rules | 0.0% | 0.481 | 25.0% | 3.3% | 0.0% | 0.005 |
-| TF-IDF + logistic regression | 89.2% | 0.926 | 89.6% | 6.7% | 0.7% | 0.06 |
+| TF-IDF + logistic regression | 89.3% | 0.926 | 89.6% | 6.7% | 0.7% | 0.06 |
 | Fine-tuned multilingual DistilBERT | 84.0% | 0.979 | 95.8% | 6.7% | 1.8% | 1.8 |
 
 TF-IDF looks competitive on recall, but at the same threshold it flags 15.8% of unseen

@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -14,7 +15,11 @@ MODELS = {"keyword": "Keyword rules", "tfidf_lr": "TF-IDF + logistic regression"
 
 
 def pct(x, d=1):
-    return "n/a" if x is None else f"{100 * x:.{d}f}%"
+    """Percent with half-up rounding, so the tables match the dashboard (89.25% -> 89.3%)."""
+    if x is None:
+        return "n/a"
+    q = Decimal(1).scaleb(-d)
+    return f"{(Decimal(str(x)) * 100).quantize(q, rounding=ROUND_HALF_UP)}%"
 
 
 def experiments():
