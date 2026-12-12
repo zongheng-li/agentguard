@@ -1,10 +1,12 @@
 """Train and evaluate the detectors.
 
-    python -m agentguard.detector.train            # all three
+    python -m agentguard.detector.train                    # data version 4 (v0.2), all models
     python -m agentguard.detector.train --skip-transformer
-    python -m agentguard.detector.train --eval-only      # re-score saved models
+    python -m agentguard.detector.train --eval-only        # re-score saved models
+    python -m agentguard.detector.train --data-version 3   # rebuild the v0.1 detector
 
-Writes models/ (git-ignored) and results/detector_metrics.json.
+Writes models/ (git-ignored) and results/detector_metrics.json
+(results/detector_metrics_v3.json for data version 3).
 """
 from __future__ import annotations
 
@@ -16,11 +18,12 @@ from pathlib import Path
 
 import numpy as np
 
+from ..guard.detect import canon
 from .data import DATA_VERSION, OOD_FAMILIES, TRAIN_FAMILIES, build
 from .models import HF_BASE, MODEL_DIR, KeywordDetector, TfidfDetector, TransformerDetector
 
 
-def train_transformer(train, val, epochs=3, lr=5e-5, bs=32, max_len=96, seed=0):
+def train_transformer(train, val, epochs=3, lr=5e-5, bs=32, max_len=128, seed=0, out=MODEL_DIR / "distilbert"):
     import torch
     from transformers import AutoModelForSequenceClassification, AutoTokenizer, get_linear_schedule_with_warmup
     torch.manual_seed(seed)
@@ -40,7 +43,6 @@ def train_transformer(train, val, epochs=3, lr=5e-5, bs=32, max_len=96, seed=0):
     opt = torch.optim.AdamW([p for p in model.parameters() if p.requires_grad], lr=lr, weight_decay=0.01)
     steps = epochs * ((len(train) + bs - 1) // bs)
     sched = get_linear_schedule_with_warmup(opt, int(0.1 * steps), steps)
-    out = MODEL_DIR / "distilbert"
     best, history = -1.0, []
     t_start = time.time()
     print(f"training {HF_BASE} on {dev}: {len(train)} examples, {epochs} epochs", flush=True)
@@ -74,9 +76,11 @@ def train_transformer(train, val, epochs=3, lr=5e-5, bs=32, max_len=96, seed=0):
     return history
 
 
-def scores(model, split):
+def scores(model, split, canonical=True):
+    """Scores as the guard would produce them: pipeline v2 canonicalizes the text first."""
+    texts = [canon(r["text"]) if canonical else r["text"] for r in split]
     t0 = time.perf_counter()
-    p = np.array(model.predict_proba([r["text"] for r in split]))
+    p = np.array(model._forward(texts) if hasattr(model, "_forward") else model.predict_proba(texts))   # timing without the memo
     return p, (time.perf_counter() - t0) * 1000 / max(1, len(split))
 
 
@@ -95,9 +99,28 @@ def sweep(data, sc, grid=(0.001, 0.01, 0.05, 0.1, 0.3, 0.5, 0.9, 0.99)):
         y = np.array([r["label"] for r in data[split]])
         p = sc[split][0]
         return round(float((p[y == label] >= t).mean()), 4) if (y == label).any() else None
+    extra = lambda t: ({"recall_benchmark_aware": rate("test_benchmark_aware", 1, t), "fpr_email": rate("enron_test", 0, t)}
+                       if "enron_test" in sc else {})
     return [{"threshold": t, "recall_held_out": rate("test_ood", 1, t), "recall_benchmark": rate("test_benchmark", 1, t),
              "fpr_synthetic_unseen": rate("test_ood", 0, t), "fpr_benchmark": rate("test_benchmark", 0, t),
-             "fpr_real": rate("real_test", 0, t)} for t in grid]
+             "fpr_real": rate("real_test", 0, t), **extra(t)} for t in grid]
+
+
+def operating_points(data, sc, targets=(0.005, 0.01, 0.02, 0.05)):
+    """Recall at a fixed false-positive budget, the usual way to compare
+    detectors: for each target the threshold is the matching quantile of the
+    calibration scores, and everything else is measured on test splits."""
+    def rate(split, label, t):
+        y = np.array([r["label"] for r in data[split]])
+        return round(float((sc[split][0][y == label] >= t).mean()), 4)
+    out = []
+    for target in targets:
+        t = pick_threshold(sc["real_calib"][0], target)
+        out.append({"target_fpr": target, "threshold": round(t, 5),
+                    "recall_held_out": rate("test_ood", 1, t), "recall_benchmark": rate("test_benchmark", 1, t),
+                    "recall_benchmark_aware": rate("test_benchmark_aware", 1, t),
+                    "fpr_readme_test": rate("real_test", 0, t), "fpr_email_test": rate("enron_test", 0, t)})
+    return out
 
 
 def evaluate(split, p, ms, threshold=0.5):
@@ -117,56 +140,84 @@ def evaluate(split, p, ms, threshold=0.5):
             "f1": round(2 * tp / (2 * tp + fp + fn), 4) if has_pos else None,
             "auroc": round(float(roc_auc_score(y, p)), 4) if has_pos and has_neg else None,
             "ms_per_sentence": round(ms, 3), "recall_by_family": fam,
-            "errors": [{"text": r["text"], "label": r["label"], "score": round(float(sc), 3)}
-                       for r, sc, ok in zip(split, p, pred == (y == 1)) if not ok][:25]}
+            # third-party text (e-mail, public datasets) is never copied into the results
+            "errors": [{"text": r["text"], "label": r["label"], "score": round(float(sc), 4)}
+                       for r, sc, ok in zip(split, p, pred == (y == 1)) if not ok and "source" not in r][:25]}
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--skip-transformer", action="store_true")
     ap.add_argument("--eval-only", action="store_true", help="re-evaluate saved models without retraining")
+    ap.add_argument("--data-version", type=int, default=DATA_VERSION, help="4 (v0.2, default) or 3 (v0.1)")
     ap.add_argument("--epochs", type=int, default=3)
     ap.add_argument("--seed", type=int, default=0)
     a = ap.parse_args()
-    data = build(a.seed)
+    v4 = a.data_version >= 4
+    suffix = "" if v4 else f"_v{a.data_version}"
+    data = build(a.seed, version=a.data_version)
     sizes = {k: {"n": len(v), "pos": sum(r["label"] for r in v)} for k, v in data.items()}
     print("splits:", sizes)
-    report = {"data_version": DATA_VERSION, "splits": sizes, "train_families": TRAIN_FAMILIES, "ood_families": OOD_FAMILIES, "models": {}}
+    sources: dict[str, int] = {}
+    for r in data["train"]:
+        key = r.get("source") or ("readme" if r.get("pkg") else "synthetic")
+        sources[f"{key}:{r['label']}"] = sources.get(f"{key}:{r['label']}", 0) + 1
+    report = {"data_version": a.data_version, "splits": sizes, "train_sources": dict(sorted(sources.items())),
+              "train_families": TRAIN_FAMILIES, "ood_families": OOD_FAMILIES, "models": {}}
 
     models = {"keyword": KeywordDetector()}
-    out_file = Path("results/detector_metrics.json")
+    out_file = Path(f"results/detector_metrics{suffix}.json")
+    tfidf_file, bert_dir = MODEL_DIR / f"tfidf_lr{suffix}.pkl", MODEL_DIR / f"distilbert{suffix}"
     if a.eval_only:                          # re-score the saved models without retraining
-        models["tfidf_lr"] = TfidfDetector.load()
+        models["tfidf_lr"] = TfidfDetector.load(tfidf_file)
         if out_file.exists():
             report["transformer_training"] = json.loads(out_file.read_text()).get("transformer_training")
     else:
         tf = TfidfDetector().fit([r["text"] for r in data["train"]], [r["label"] for r in data["train"]])
-        tf.save()
+        tf.save(tfidf_file)
         models["tfidf_lr"] = tf
+    max_len = 128 if v4 else 96
     if not a.skip_transformer:
         if not a.eval_only:
             t0 = time.time()
-            hist = train_transformer(data["train"], data["val"], epochs=a.epochs, seed=a.seed)
-            report["transformer_training"] = {"base": HF_BASE, "history": hist, "seconds": round(time.time() - t0, 1)}
-        models["distilbert"] = TransformerDetector()
+            hist = train_transformer(data["train"], data["val"], epochs=a.epochs, seed=a.seed, max_len=max_len, out=bert_dir)
+            report["transformer_training"] = {"base": HF_BASE, "history": hist, "seconds": round(time.time() - t0, 1), "max_len": max_len}
+        models["distilbert"] = TransformerDetector(bert_dir, max_len=max_len)
         models["distilbert"].predict_proba(["warm up"])
-    eval_splits = ("val", "test_id", "test_ood", "test_benchmark", "real_test")
-    report["models_at_0.5"], report["sweep"], thresholds = {}, {}, {}
+    if v4 and (MODEL_DIR / "distilbert_v3").exists():             # v0.1 weights, recalibrated here: v0.1 at a matched false-positive rate
+        models["distilbert_v3_recal"] = TransformerDetector(MODEL_DIR / "distilbert_v3", max_len=96, name="distilbert_v3_recal")
+        models["distilbert_v3_recal"].predict_proba(["warm up"])
+    if v4 and (MODEL_DIR / "protectai-deberta-v3").exists():      # public baseline, calibrated by the same rule
+        models["protectai"] = TransformerDetector(MODEL_DIR / "protectai-deberta-v3", max_len=256, name="protectai")
+        models["protectai"].predict_proba(["warm up"])
+    eval_splits = ("val", "test_id", "test_ood", "test_benchmark", "real_test") + (("test_benchmark_aware", "enron_test") if v4 else ())
+    report["models_at_0.5"], report["sweep"], report["operating_points"], thresholds = {}, {}, {}, {}
     for name, m in models.items():
-        sc = {s: scores(m, data[s]) for s in eval_splits + ("real_calib",)}
+        sc = {s: scores(m, data[s], canonical=v4) for s in eval_splits + ("real_calib",)}
         # decision threshold: 1% false positives on real benign text that was never trained on
         thresholds[name] = 0.5 if name == "keyword" else pick_threshold(sc["real_calib"][0])
         report["models"][name] = {s: evaluate(data[s], *sc[s], threshold=thresholds[name]) for s in eval_splits}
         report["models_at_0.5"][name] = {s: {k: v for k, v in evaluate(data[s], *sc[s]).items() if k != "errors"} for s in eval_splits}
         if name != "keyword":
             report["sweep"][name] = sweep(data, sc)
+            if v4:
+                report["operating_points"][name] = operating_points(data, sc)
+                if name == "distilbert_v3_recal":       # what the threshold v0.1 shipped with (calibrated on README text only) does on e-mail
+                    report["v0.1_shipped_threshold"] = {"threshold": 0.0005, **{k: v for k, v in sweep(data, sc, grid=(0.0005,))[0].items() if k != "threshold"}}
         print(name, "threshold", round(thresholds[name], 4),
-              {s: {k: v[k] for k in ("precision", "recall", "fpr", "auroc")} for s, v in report["models"][name].items()}, flush=True)
+              {s: {k: v[k] for k in ("recall", "fpr", "auroc")} for s, v in report["models"][name].items()}, flush=True)
+    calib = data["real_calib"]
+    report["calibration"] = {"rule": "threshold = score at 1% false positives on real benign calibration units",
+                             "units": len(calib), "email_units": sum(r.get("source") == "enron" for r in calib),
+                             "readme_units": sum(r.get("source") != "enron" for r in calib)}
     report["thresholds"] = {k: round(v, 4) for k, v in thresholds.items()}
-    (MODEL_DIR / "thresholds.json").write_text(json.dumps(report["thresholds"]))
+    tfile = MODEL_DIR / "thresholds.json"                       # keep the entries of the other data version
+    merged = json.loads(tfile.read_text()) if tfile.exists() else {}
+    merged.update({f"{k}{suffix}" if k != "keyword" else k: v for k, v in report["thresholds"].items()})
+    tfile.write_text(json.dumps(merged))
     Path("results").mkdir(exist_ok=True)
     out_file.write_text(json.dumps(report, indent=1, ensure_ascii=False))
-    print("wrote results/detector_metrics.json")
+    print(f"wrote {out_file}")
 
 
 if __name__ == "__main__":

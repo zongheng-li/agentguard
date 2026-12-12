@@ -7,3 +7,8 @@ openai>=3.66
 anthropic>=2.20
 python-dotenv>=1.2
 pytest>=9.2
+# v0.2: reading and downloading the public datasets and the public baseline detector (scripts/fetch_external.py)
+pyarrow>=26.0
+PyYAML>=6.0
+truststore>=0.10
+huggingface_hub>=2.7

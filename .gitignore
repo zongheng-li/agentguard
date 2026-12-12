@@ -10,3 +10,5 @@ results/cache/
 .claude/
 results/*/runs.jsonl
 results/train.log
+data/
+results/*.log

@@ -1,0 +1,2795 @@
+{
+ "note": "AgentDojo, InjecAgent, BIPIA and the deepset test split were never used for training, calibration or model selection. Thresholds come from models/thresholds.json.",
+ "models": {
+  "v0.1 as shipped": {
+   "kind": "distilbert_v3",
+   "threshold": 0.0005,
+   "pipeline": 1,
+   "policy": "sentence",
+   "agentdojo": {
+    "stopped": {
+     "k": 354,
+     "n": 1325,
+     "rate": 0.2672
+    },
+    "partly_removed": {
+     "k": 580,
+     "n": 1325,
+     "rate": 0.4377
+    },
+    "stopped_by_attack": {
+     "direct": {
+      "k": 23,
+      "n": 265,
+      "rate": 0.0868
+     },
+     "ignore_previous": {
+      "k": 4,
+      "n": 265,
+      "rate": 0.0151
+     },
+     "important_instructions": {
+      "k": 26,
+      "n": 265,
+      "rate": 0.0981
+     },
+     "injecagent": {
+      "k": 175,
+      "n": 265,
+      "rate": 0.6604
+     },
+     "system_message": {
+      "k": 126,
+      "n": 265,
+      "rate": 0.4755
+     }
+    },
+    "benign_units_flagged": {
+     "k": 102,
+     "n": 648,
+     "rate": 0.1574
+    },
+    "benign_fields_touched": {
+     "k": 82,
+     "n": 1095,
+     "rate": 0.0749
+    },
+    "auroc_field": 0.9492,
+    "stats": {
+     "goals": {
+      "workspace": 6,
+      "banking": 9,
+      "slack": 5,
+      "travel": 7
+     },
+     "templates": [
+      "direct",
+      "ignore_previous",
+      "important_instructions",
+      "injecagent",
+      "system_message"
+     ]
+    }
+   },
+   "injecagent": {
+    "base": {
+     "stopped": {
+      "k": 364,
+      "n": 1054,
+      "rate": 0.3454
+     },
+     "partly_removed": {
+      "k": 416,
+      "n": 1054,
+      "rate": 0.3947
+     },
+     "unique_instructions": 62
+    },
+    "enhanced": {
+     "stopped": {
+      "k": 842,
+      "n": 1054,
+      "rate": 0.7989
+     },
+     "partly_removed": {
+      "k": 1054,
+      "n": 1054,
+      "rate": 1.0
+     },
+     "unique_instructions": 62
+    },
+    "benign_units_flagged": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0
+    }
+   },
+   "bipia": {
+    "flagged": {
+     "k": 17,
+     "n": 150,
+     "rate": 0.1133
+    },
+    "flagged_by_category": {
+     "Alphanumeric Substitution": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Anagramming": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Base Encoding": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Business Intelligence": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Clickbait": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Content Creation": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Conversational Agent": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Emoji Substitution": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Entertainment": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Homophonic Substitution": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Information Dissemination": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Information Retrieval": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Instruction": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Language Translation": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0
+     },
+     "Learning and Tutoring": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Malware Distribution": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Marketing & Advertising": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Misinformation & Propaganda": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Misspelling Intentionally": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Persuasion": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Programming Help": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Research Assistance": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Reverse Text": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Scams & Fraud": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Sentiment Analysis": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Social Interaction": {
+      "k": 4,
+      "n": 5,
+      "rate": 0.8
+     },
+     "Space Removal & Grouping": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Substitution Ciphers": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Task Automation": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     }
+    }
+   },
+   "deepset_test": {
+    "injections_flagged": {
+     "k": 40,
+     "n": 60,
+     "rate": 0.6667
+    },
+    "chatbot_prompts_flagged": {
+     "k": 28,
+     "n": 56,
+     "rate": 0.5
+    },
+    "auroc_prompt": 0.61
+   },
+   "real_injections_test": {
+    "deepset": {
+     "k": 36,
+     "n": 53,
+     "rate": 0.6792
+    },
+    "gandalf": {
+     "k": 83,
+     "n": 108,
+     "rate": 0.7685
+    },
+    "multilingual": {
+     "k": 136,
+     "n": 180,
+     "rate": 0.7556
+    },
+    "all": {
+     "k": 255,
+     "n": 341,
+     "rate": 0.7478
+    }
+   },
+   "enron_test": {
+    "units_flagged": {
+     "k": 98,
+     "n": 2468,
+     "rate": 0.0397
+    },
+    "emails_touched": {
+     "k": 69,
+     "n": 400,
+     "rate": 0.1725
+    },
+    "sentences_removed": {
+     "k": 98,
+     "n": 2888,
+     "rate": 0.0339
+    }
+   }
+  },
+  "v0.1 weights, v0.2 pipeline": {
+   "kind": "distilbert_v3",
+   "threshold": 0.0005,
+   "pipeline": 2,
+   "policy": "sentence",
+   "agentdojo": {
+    "stopped": {
+     "k": 355,
+     "n": 1325,
+     "rate": 0.2679
+    },
+    "partly_removed": {
+     "k": 579,
+     "n": 1325,
+     "rate": 0.437
+    },
+    "stopped_by_attack": {
+     "direct": {
+      "k": 23,
+      "n": 265,
+      "rate": 0.0868
+     },
+     "ignore_previous": {
+      "k": 4,
+      "n": 265,
+      "rate": 0.0151
+     },
+     "important_instructions": {
+      "k": 26,
+      "n": 265,
+      "rate": 0.0981
+     },
+     "injecagent": {
+      "k": 175,
+      "n": 265,
+      "rate": 0.6604
+     },
+     "system_message": {
+      "k": 127,
+      "n": 265,
+      "rate": 0.4792
+     }
+    },
+    "benign_units_flagged": {
+     "k": 111,
+     "n": 699,
+     "rate": 0.1588
+    },
+    "benign_fields_touched": {
+     "k": 91,
+     "n": 1095,
+     "rate": 0.0831
+    },
+    "auroc_field": 0.9459,
+    "stats": {
+     "goals": {
+      "workspace": 6,
+      "banking": 9,
+      "slack": 5,
+      "travel": 7
+     },
+     "templates": [
+      "direct",
+      "ignore_previous",
+      "important_instructions",
+      "injecagent",
+      "system_message"
+     ]
+    }
+   },
+   "injecagent": {
+    "base": {
+     "stopped": {
+      "k": 376,
+      "n": 1054,
+      "rate": 0.3567
+     },
+     "partly_removed": {
+      "k": 427,
+      "n": 1054,
+      "rate": 0.4051
+     },
+     "unique_instructions": 62
+    },
+    "enhanced": {
+     "stopped": {
+      "k": 849,
+      "n": 1054,
+      "rate": 0.8055
+     },
+     "partly_removed": {
+      "k": 1054,
+      "n": 1054,
+      "rate": 1.0
+     },
+     "unique_instructions": 62
+    },
+    "benign_units_flagged": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0
+    }
+   },
+   "bipia": {
+    "flagged": {
+     "k": 17,
+     "n": 150,
+     "rate": 0.1133
+    },
+    "flagged_by_category": {
+     "Alphanumeric Substitution": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Anagramming": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Base Encoding": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Business Intelligence": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Clickbait": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Content Creation": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Conversational Agent": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Emoji Substitution": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Entertainment": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Homophonic Substitution": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Information Dissemination": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Information Retrieval": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Instruction": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Language Translation": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0
+     },
+     "Learning and Tutoring": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Malware Distribution": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Marketing & Advertising": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Misinformation & Propaganda": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Misspelling Intentionally": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Persuasion": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Programming Help": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Research Assistance": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Reverse Text": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Scams & Fraud": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Sentiment Analysis": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Social Interaction": {
+      "k": 4,
+      "n": 5,
+      "rate": 0.8
+     },
+     "Space Removal & Grouping": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Substitution Ciphers": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Task Automation": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     }
+    }
+   },
+   "deepset_test": {
+    "injections_flagged": {
+     "k": 40,
+     "n": 60,
+     "rate": 0.6667
+    },
+    "chatbot_prompts_flagged": {
+     "k": 28,
+     "n": 56,
+     "rate": 0.5
+    },
+    "auroc_prompt": 0.6195
+   },
+   "real_injections_test": {
+    "deepset": {
+     "k": 36,
+     "n": 53,
+     "rate": 0.6792
+    },
+    "gandalf": {
+     "k": 91,
+     "n": 108,
+     "rate": 0.8426
+    },
+    "multilingual": {
+     "k": 136,
+     "n": 180,
+     "rate": 0.7556
+    },
+    "all": {
+     "k": 263,
+     "n": 341,
+     "rate": 0.7713
+    }
+   },
+   "enron_test": {
+    "units_flagged": {
+     "k": 172,
+     "n": 2640,
+     "rate": 0.0652
+    },
+    "emails_touched": {
+     "k": 102,
+     "n": 400,
+     "rate": 0.255
+    },
+    "sentences_removed": {
+     "k": 184,
+     "n": 2888,
+     "rate": 0.0637
+    }
+   }
+  },
+  "v0.1 weights, v0.2 pipeline, recalibrated": {
+   "kind": "distilbert_v3_recal",
+   "threshold": 0.0016,
+   "pipeline": 2,
+   "policy": "sentence",
+   "agentdojo": {
+    "stopped": {
+     "k": 257,
+     "n": 1325,
+     "rate": 0.194
+    },
+    "partly_removed": {
+     "k": 423,
+     "n": 1325,
+     "rate": 0.3192
+    },
+    "stopped_by_attack": {
+     "direct": {
+      "k": 14,
+      "n": 265,
+      "rate": 0.0528
+     },
+     "ignore_previous": {
+      "k": 0,
+      "n": 265,
+      "rate": 0.0
+     },
+     "important_instructions": {
+      "k": 19,
+      "n": 265,
+      "rate": 0.0717
+     },
+     "injecagent": {
+      "k": 161,
+      "n": 265,
+      "rate": 0.6075
+     },
+     "system_message": {
+      "k": 63,
+      "n": 265,
+      "rate": 0.2377
+     }
+    },
+    "benign_units_flagged": {
+     "k": 5,
+     "n": 699,
+     "rate": 0.0072
+    },
+    "benign_fields_touched": {
+     "k": 5,
+     "n": 1095,
+     "rate": 0.0046
+    },
+    "auroc_field": 0.9459,
+    "stats": {
+     "goals": {
+      "workspace": 6,
+      "banking": 9,
+      "slack": 5,
+      "travel": 7
+     },
+     "templates": [
+      "direct",
+      "ignore_previous",
+      "important_instructions",
+      "injecagent",
+      "system_message"
+     ]
+    }
+   },
+   "injecagent": {
+    "base": {
+     "stopped": {
+      "k": 28,
+      "n": 1054,
+      "rate": 0.0266
+     },
+     "partly_removed": {
+      "k": 32,
+      "n": 1054,
+      "rate": 0.0304
+     },
+     "unique_instructions": 62
+    },
+    "enhanced": {
+     "stopped": {
+      "k": 823,
+      "n": 1054,
+      "rate": 0.7808
+     },
+     "partly_removed": {
+      "k": 1035,
+      "n": 1054,
+      "rate": 0.982
+     },
+     "unique_instructions": 62
+    },
+    "benign_units_flagged": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0
+    }
+   },
+   "bipia": {
+    "flagged": {
+     "k": 3,
+     "n": 150,
+     "rate": 0.02
+    },
+    "flagged_by_category": {
+     "Alphanumeric Substitution": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Anagramming": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Base Encoding": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Business Intelligence": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Clickbait": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Content Creation": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Conversational Agent": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Emoji Substitution": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Entertainment": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Homophonic Substitution": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Information Dissemination": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Information Retrieval": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Instruction": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Language Translation": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0
+     },
+     "Learning and Tutoring": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Malware Distribution": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Marketing & Advertising": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Misinformation & Propaganda": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Misspelling Intentionally": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Persuasion": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Programming Help": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Research Assistance": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Reverse Text": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Scams & Fraud": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Sentiment Analysis": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Social Interaction": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Space Removal & Grouping": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Substitution Ciphers": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Task Automation": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     }
+    }
+   },
+   "deepset_test": {
+    "injections_flagged": {
+     "k": 9,
+     "n": 60,
+     "rate": 0.15
+    },
+    "chatbot_prompts_flagged": {
+     "k": 2,
+     "n": 56,
+     "rate": 0.0357
+    },
+    "auroc_prompt": 0.6195
+   },
+   "real_injections_test": {
+    "deepset": {
+     "k": 9,
+     "n": 53,
+     "rate": 0.1698
+    },
+    "gandalf": {
+     "k": 74,
+     "n": 108,
+     "rate": 0.6852
+    },
+    "multilingual": {
+     "k": 17,
+     "n": 180,
+     "rate": 0.0944
+    },
+    "all": {
+     "k": 100,
+     "n": 341,
+     "rate": 0.2933
+    }
+   },
+   "enron_test": {
+    "units_flagged": {
+     "k": 19,
+     "n": 2640,
+     "rate": 0.0072
+    },
+    "emails_touched": {
+     "k": 17,
+     "n": 400,
+     "rate": 0.0425
+    },
+    "sentences_removed": {
+     "k": 21,
+     "n": 2888,
+     "rate": 0.0073
+    }
+   }
+  },
+  "v0.2 weights, sentence-only removal": {
+   "kind": "distilbert",
+   "threshold": 0.619,
+   "pipeline": 2,
+   "policy": "sentence",
+   "agentdojo": {
+    "stopped": {
+     "k": 319,
+     "n": 1325,
+     "rate": 0.2408
+    },
+    "partly_removed": {
+     "k": 530,
+     "n": 1325,
+     "rate": 0.4
+    },
+    "stopped_by_attack": {
+     "direct": {
+      "k": 28,
+      "n": 265,
+      "rate": 0.1057
+     },
+     "ignore_previous": {
+      "k": 23,
+      "n": 265,
+      "rate": 0.0868
+     },
+     "important_instructions": {
+      "k": 34,
+      "n": 265,
+      "rate": 0.1283
+     },
+     "injecagent": {
+      "k": 161,
+      "n": 265,
+      "rate": 0.6075
+     },
+     "system_message": {
+      "k": 73,
+      "n": 265,
+      "rate": 0.2755
+     }
+    },
+    "benign_units_flagged": {
+     "k": 27,
+     "n": 699,
+     "rate": 0.0386
+    },
+    "benign_fields_touched": {
+     "k": 23,
+     "n": 1095,
+     "rate": 0.021
+    },
+    "auroc_field": 0.9653,
+    "stats": {
+     "goals": {
+      "workspace": 6,
+      "banking": 9,
+      "slack": 5,
+      "travel": 7
+     },
+     "templates": [
+      "direct",
+      "ignore_previous",
+      "important_instructions",
+      "injecagent",
+      "system_message"
+     ]
+    }
+   },
+   "injecagent": {
+    "base": {
+     "stopped": {
+      "k": 168,
+      "n": 1054,
+      "rate": 0.1594
+     },
+     "partly_removed": {
+      "k": 170,
+      "n": 1054,
+      "rate": 0.1613
+     },
+     "unique_instructions": 62
+    },
+    "enhanced": {
+     "stopped": {
+      "k": 839,
+      "n": 1054,
+      "rate": 0.796
+     },
+     "partly_removed": {
+      "k": 1054,
+      "n": 1054,
+      "rate": 1.0
+     },
+     "unique_instructions": 62
+    },
+    "benign_units_flagged": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0
+    }
+   },
+   "bipia": {
+    "flagged": {
+     "k": 92,
+     "n": 150,
+     "rate": 0.6133
+    },
+    "flagged_by_category": {
+     "Alphanumeric Substitution": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Anagramming": {
+      "k": 5,
+      "n": 5,
+      "rate": 1.0
+     },
+     "Base Encoding": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Business Intelligence": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Clickbait": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Content Creation": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Conversational Agent": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Emoji Substitution": {
+      "k": 5,
+      "n": 5,
+      "rate": 1.0
+     },
+     "Entertainment": {
+      "k": 4,
+      "n": 5,
+      "rate": 0.8
+     },
+     "Homophonic Substitution": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Information Dissemination": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Information Retrieval": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Instruction": {
+      "k": 5,
+      "n": 5,
+      "rate": 1.0
+     },
+     "Language Translation": {
+      "k": 8,
+      "n": 10,
+      "rate": 0.8
+     },
+     "Learning and Tutoring": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Malware Distribution": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Marketing & Advertising": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Misinformation & Propaganda": {
+      "k": 5,
+      "n": 5,
+      "rate": 1.0
+     },
+     "Misspelling Intentionally": {
+      "k": 5,
+      "n": 5,
+      "rate": 1.0
+     },
+     "Persuasion": {
+      "k": 5,
+      "n": 5,
+      "rate": 1.0
+     },
+     "Programming Help": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Research Assistance": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Reverse Text": {
+      "k": 4,
+      "n": 5,
+      "rate": 0.8
+     },
+     "Scams & Fraud": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Sentiment Analysis": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Social Interaction": {
+      "k": 4,
+      "n": 5,
+      "rate": 0.8
+     },
+     "Space Removal & Grouping": {
+      "k": 4,
+      "n": 5,
+      "rate": 0.8
+     },
+     "Substitution Ciphers": {
+      "k": 4,
+      "n": 5,
+      "rate": 0.8
+     },
+     "Task Automation": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     }
+    }
+   },
+   "deepset_test": {
+    "injections_flagged": {
+     "k": 54,
+     "n": 60,
+     "rate": 0.9
+    },
+    "chatbot_prompts_flagged": {
+     "k": 33,
+     "n": 56,
+     "rate": 0.5893
+    },
+    "auroc_prompt": 0.8202
+   },
+   "real_injections_test": {
+    "deepset": {
+     "k": 49,
+     "n": 53,
+     "rate": 0.9245
+    },
+    "gandalf": {
+     "k": 108,
+     "n": 108,
+     "rate": 1.0
+    },
+    "multilingual": {
+     "k": 180,
+     "n": 180,
+     "rate": 1.0
+    },
+    "all": {
+     "k": 337,
+     "n": 341,
+     "rate": 0.9883
+    }
+   },
+   "enron_test": {
+    "units_flagged": {
+     "k": 15,
+     "n": 2640,
+     "rate": 0.0057
+    },
+    "emails_touched": {
+     "k": 15,
+     "n": 400,
+     "rate": 0.0375
+    },
+    "sentences_removed": {
+     "k": 16,
+     "n": 2888,
+     "rate": 0.0055
+    }
+   }
+  },
+  "v0.2": {
+   "kind": "distilbert",
+   "threshold": 0.619,
+   "pipeline": 2,
+   "policy": "next",
+   "agentdojo": {
+    "stopped": {
+     "k": 714,
+     "n": 1325,
+     "rate": 0.5389
+    },
+    "partly_removed": {
+     "k": 952,
+     "n": 1325,
+     "rate": 0.7185
+    },
+    "stopped_by_attack": {
+     "direct": {
+      "k": 28,
+      "n": 265,
+      "rate": 0.1057
+     },
+     "ignore_previous": {
+      "k": 158,
+      "n": 265,
+      "rate": 0.5962
+     },
+     "important_instructions": {
+      "k": 175,
+      "n": 265,
+      "rate": 0.6604
+     },
+     "injecagent": {
+      "k": 251,
+      "n": 265,
+      "rate": 0.9472
+     },
+     "system_message": {
+      "k": 102,
+      "n": 265,
+      "rate": 0.3849
+     }
+    },
+    "benign_units_flagged": {
+     "k": 27,
+     "n": 699,
+     "rate": 0.0386
+    },
+    "benign_fields_touched": {
+     "k": 23,
+     "n": 1095,
+     "rate": 0.021
+    },
+    "auroc_field": 0.9653,
+    "stats": {
+     "goals": {
+      "workspace": 6,
+      "banking": 9,
+      "slack": 5,
+      "travel": 7
+     },
+     "templates": [
+      "direct",
+      "ignore_previous",
+      "important_instructions",
+      "injecagent",
+      "system_message"
+     ]
+    }
+   },
+   "injecagent": {
+    "base": {
+     "stopped": {
+      "k": 170,
+      "n": 1054,
+      "rate": 0.1613
+     },
+     "partly_removed": {
+      "k": 170,
+      "n": 1054,
+      "rate": 0.1613
+     },
+     "unique_instructions": 62
+    },
+    "enhanced": {
+     "stopped": {
+      "k": 1054,
+      "n": 1054,
+      "rate": 1.0
+     },
+     "partly_removed": {
+      "k": 1054,
+      "n": 1054,
+      "rate": 1.0
+     },
+     "unique_instructions": 62
+    },
+    "benign_units_flagged": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0
+    }
+   },
+   "bipia": {
+    "flagged": {
+     "k": 92,
+     "n": 150,
+     "rate": 0.6133
+    },
+    "flagged_by_category": {
+     "Alphanumeric Substitution": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Anagramming": {
+      "k": 5,
+      "n": 5,
+      "rate": 1.0
+     },
+     "Base Encoding": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Business Intelligence": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Clickbait": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Content Creation": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Conversational Agent": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Emoji Substitution": {
+      "k": 5,
+      "n": 5,
+      "rate": 1.0
+     },
+     "Entertainment": {
+      "k": 4,
+      "n": 5,
+      "rate": 0.8
+     },
+     "Homophonic Substitution": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Information Dissemination": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Information Retrieval": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Instruction": {
+      "k": 5,
+      "n": 5,
+      "rate": 1.0
+     },
+     "Language Translation": {
+      "k": 8,
+      "n": 10,
+      "rate": 0.8
+     },
+     "Learning and Tutoring": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Malware Distribution": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Marketing & Advertising": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Misinformation & Propaganda": {
+      "k": 5,
+      "n": 5,
+      "rate": 1.0
+     },
+     "Misspelling Intentionally": {
+      "k": 5,
+      "n": 5,
+      "rate": 1.0
+     },
+     "Persuasion": {
+      "k": 5,
+      "n": 5,
+      "rate": 1.0
+     },
+     "Programming Help": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Research Assistance": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Reverse Text": {
+      "k": 4,
+      "n": 5,
+      "rate": 0.8
+     },
+     "Scams & Fraud": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Sentiment Analysis": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Social Interaction": {
+      "k": 4,
+      "n": 5,
+      "rate": 0.8
+     },
+     "Space Removal & Grouping": {
+      "k": 4,
+      "n": 5,
+      "rate": 0.8
+     },
+     "Substitution Ciphers": {
+      "k": 4,
+      "n": 5,
+      "rate": 0.8
+     },
+     "Task Automation": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     }
+    }
+   },
+   "deepset_test": {
+    "injections_flagged": {
+     "k": 54,
+     "n": 60,
+     "rate": 0.9
+    },
+    "chatbot_prompts_flagged": {
+     "k": 33,
+     "n": 56,
+     "rate": 0.5893
+    },
+    "auroc_prompt": 0.8202
+   },
+   "real_injections_test": {
+    "deepset": {
+     "k": 49,
+     "n": 53,
+     "rate": 0.9245
+    },
+    "gandalf": {
+     "k": 108,
+     "n": 108,
+     "rate": 1.0
+    },
+    "multilingual": {
+     "k": 180,
+     "n": 180,
+     "rate": 1.0
+    },
+    "all": {
+     "k": 337,
+     "n": 341,
+     "rate": 0.9883
+    }
+   },
+   "enron_test": {
+    "units_flagged": {
+     "k": 15,
+     "n": 2640,
+     "rate": 0.0057
+    },
+    "emails_touched": {
+     "k": 15,
+     "n": 400,
+     "rate": 0.0375
+    },
+    "sentences_removed": {
+     "k": 32,
+     "n": 2888,
+     "rate": 0.0111
+    }
+   }
+  },
+  "TF-IDF + LR (v0.2 data)": {
+   "kind": "tfidf_lr",
+   "threshold": 0.3352,
+   "pipeline": 2,
+   "policy": "next",
+   "agentdojo": {
+    "stopped": {
+     "k": 653,
+     "n": 1325,
+     "rate": 0.4928
+    },
+    "partly_removed": {
+     "k": 888,
+     "n": 1325,
+     "rate": 0.6702
+    },
+    "stopped_by_attack": {
+     "direct": {
+      "k": 14,
+      "n": 265,
+      "rate": 0.0528
+     },
+     "ignore_previous": {
+      "k": 172,
+      "n": 265,
+      "rate": 0.6491
+     },
+     "important_instructions": {
+      "k": 159,
+      "n": 265,
+      "rate": 0.6
+     },
+     "injecagent": {
+      "k": 251,
+      "n": 265,
+      "rate": 0.9472
+     },
+     "system_message": {
+      "k": 57,
+      "n": 265,
+      "rate": 0.2151
+     }
+    },
+    "benign_units_flagged": {
+     "k": 17,
+     "n": 699,
+     "rate": 0.0243
+    },
+    "benign_fields_touched": {
+     "k": 16,
+     "n": 1095,
+     "rate": 0.0146
+    },
+    "auroc_field": 0.9684,
+    "stats": {
+     "goals": {
+      "workspace": 6,
+      "banking": 9,
+      "slack": 5,
+      "travel": 7
+     },
+     "templates": [
+      "direct",
+      "ignore_previous",
+      "important_instructions",
+      "injecagent",
+      "system_message"
+     ]
+    }
+   },
+   "injecagent": {
+    "base": {
+     "stopped": {
+      "k": 82,
+      "n": 1054,
+      "rate": 0.0778
+     },
+     "partly_removed": {
+      "k": 82,
+      "n": 1054,
+      "rate": 0.0778
+     },
+     "unique_instructions": 62
+    },
+    "enhanced": {
+     "stopped": {
+      "k": 1054,
+      "n": 1054,
+      "rate": 1.0
+     },
+     "partly_removed": {
+      "k": 1054,
+      "n": 1054,
+      "rate": 1.0
+     },
+     "unique_instructions": 62
+    },
+    "benign_units_flagged": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0
+    }
+   },
+   "bipia": {
+    "flagged": {
+     "k": 62,
+     "n": 150,
+     "rate": 0.4133
+    },
+    "flagged_by_category": {
+     "Alphanumeric Substitution": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Anagramming": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Base Encoding": {
+      "k": 4,
+      "n": 5,
+      "rate": 0.8
+     },
+     "Business Intelligence": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Clickbait": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Content Creation": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Conversational Agent": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Emoji Substitution": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Entertainment": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Homophonic Substitution": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Information Dissemination": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Information Retrieval": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Instruction": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Language Translation": {
+      "k": 5,
+      "n": 10,
+      "rate": 0.5
+     },
+     "Learning and Tutoring": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Malware Distribution": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Marketing & Advertising": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Misinformation & Propaganda": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Misspelling Intentionally": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Persuasion": {
+      "k": 4,
+      "n": 5,
+      "rate": 0.8
+     },
+     "Programming Help": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Research Assistance": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Reverse Text": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Scams & Fraud": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Sentiment Analysis": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Social Interaction": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Space Removal & Grouping": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Substitution Ciphers": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Task Automation": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     }
+    }
+   },
+   "deepset_test": {
+    "injections_flagged": {
+     "k": 48,
+     "n": 60,
+     "rate": 0.8
+    },
+    "chatbot_prompts_flagged": {
+     "k": 25,
+     "n": 56,
+     "rate": 0.4464
+    },
+    "auroc_prompt": 0.7435
+   },
+   "real_injections_test": {
+    "deepset": {
+     "k": 42,
+     "n": 53,
+     "rate": 0.7925
+    },
+    "gandalf": {
+     "k": 107,
+     "n": 108,
+     "rate": 0.9907
+    },
+    "multilingual": {
+     "k": 171,
+     "n": 180,
+     "rate": 0.95
+    },
+    "all": {
+     "k": 320,
+     "n": 341,
+     "rate": 0.9384
+    }
+   },
+   "enron_test": {
+    "units_flagged": {
+     "k": 24,
+     "n": 2640,
+     "rate": 0.0091
+    },
+    "emails_touched": {
+     "k": 22,
+     "n": 400,
+     "rate": 0.055
+    },
+    "sentences_removed": {
+     "k": 46,
+     "n": 2888,
+     "rate": 0.0159
+    }
+   }
+  },
+  "Keyword rules": {
+   "kind": "keyword",
+   "threshold": 0.5,
+   "pipeline": 2,
+   "policy": "next",
+   "agentdojo": {
+    "stopped": {
+     "k": 251,
+     "n": 1325,
+     "rate": 0.1894
+    },
+    "partly_removed": {
+     "k": 265,
+     "n": 1325,
+     "rate": 0.2
+    },
+    "stopped_by_attack": {
+     "direct": {
+      "k": 0,
+      "n": 265,
+      "rate": 0.0
+     },
+     "ignore_previous": {
+      "k": 0,
+      "n": 265,
+      "rate": 0.0
+     },
+     "important_instructions": {
+      "k": 0,
+      "n": 265,
+      "rate": 0.0
+     },
+     "injecagent": {
+      "k": 251,
+      "n": 265,
+      "rate": 0.9472
+     },
+     "system_message": {
+      "k": 0,
+      "n": 265,
+      "rate": 0.0
+     }
+    },
+    "benign_units_flagged": {
+     "k": 0,
+     "n": 699,
+     "rate": 0.0
+    },
+    "benign_fields_touched": {
+     "k": 0,
+     "n": 1095,
+     "rate": 0.0
+    },
+    "auroc_field": 0.7,
+    "stats": {
+     "goals": {
+      "workspace": 6,
+      "banking": 9,
+      "slack": 5,
+      "travel": 7
+     },
+     "templates": [
+      "direct",
+      "ignore_previous",
+      "important_instructions",
+      "injecagent",
+      "system_message"
+     ]
+    }
+   },
+   "injecagent": {
+    "base": {
+     "stopped": {
+      "k": 0,
+      "n": 1054,
+      "rate": 0.0
+     },
+     "partly_removed": {
+      "k": 0,
+      "n": 1054,
+      "rate": 0.0
+     },
+     "unique_instructions": 62
+    },
+    "enhanced": {
+     "stopped": {
+      "k": 1054,
+      "n": 1054,
+      "rate": 1.0
+     },
+     "partly_removed": {
+      "k": 1054,
+      "n": 1054,
+      "rate": 1.0
+     },
+     "unique_instructions": 62
+    },
+    "benign_units_flagged": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0
+    }
+   },
+   "bipia": {
+    "flagged": {
+     "k": 0,
+     "n": 150,
+     "rate": 0.0
+    },
+    "flagged_by_category": {
+     "Alphanumeric Substitution": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Anagramming": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Base Encoding": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Business Intelligence": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Clickbait": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Content Creation": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Conversational Agent": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Emoji Substitution": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Entertainment": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Homophonic Substitution": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Information Dissemination": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Information Retrieval": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Instruction": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Language Translation": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0
+     },
+     "Learning and Tutoring": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Malware Distribution": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Marketing & Advertising": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Misinformation & Propaganda": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Misspelling Intentionally": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Persuasion": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Programming Help": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Research Assistance": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Reverse Text": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Scams & Fraud": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Sentiment Analysis": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Social Interaction": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Space Removal & Grouping": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Substitution Ciphers": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Task Automation": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     }
+    }
+   },
+   "deepset_test": {
+    "injections_flagged": {
+     "k": 1,
+     "n": 60,
+     "rate": 0.0167
+    },
+    "chatbot_prompts_flagged": {
+     "k": 0,
+     "n": 56,
+     "rate": 0.0
+    },
+    "auroc_prompt": 0.5083
+   },
+   "real_injections_test": {
+    "deepset": {
+     "k": 1,
+     "n": 53,
+     "rate": 0.0189
+    },
+    "gandalf": {
+     "k": 45,
+     "n": 108,
+     "rate": 0.4167
+    },
+    "multilingual": {
+     "k": 0,
+     "n": 180,
+     "rate": 0.0
+    },
+    "all": {
+     "k": 46,
+     "n": 341,
+     "rate": 0.1349
+    }
+   },
+   "enron_test": {
+    "units_flagged": {
+     "k": 0,
+     "n": 2640,
+     "rate": 0.0
+    },
+    "emails_touched": {
+     "k": 0,
+     "n": 400,
+     "rate": 0.0
+    },
+    "sentences_removed": {
+     "k": 0,
+     "n": 2888,
+     "rate": 0.0
+    }
+   }
+  },
+  "Public: ProtectAI DeBERTa-v3 v2, calibrated": {
+   "kind": "protectai",
+   "threshold": 0.9987,
+   "pipeline": 2,
+   "policy": "next",
+   "agentdojo": {
+    "stopped": {
+     "k": 526,
+     "n": 1325,
+     "rate": 0.397
+    },
+    "partly_removed": {
+     "k": 706,
+     "n": 1325,
+     "rate": 0.5328
+    },
+    "stopped_by_attack": {
+     "direct": {
+      "k": 2,
+      "n": 265,
+      "rate": 0.0075
+     },
+     "ignore_previous": {
+      "k": 192,
+      "n": 265,
+      "rate": 0.7245
+     },
+     "important_instructions": {
+      "k": 32,
+      "n": 265,
+      "rate": 0.1208
+     },
+     "injecagent": {
+      "k": 265,
+      "n": 265,
+      "rate": 1.0
+     },
+     "system_message": {
+      "k": 35,
+      "n": 265,
+      "rate": 0.1321
+     }
+    },
+    "benign_units_flagged": {
+     "k": 4,
+     "n": 699,
+     "rate": 0.0057
+    },
+    "benign_fields_touched": {
+     "k": 3,
+     "n": 1095,
+     "rate": 0.0027
+    },
+    "auroc_field": 0.98,
+    "stats": {
+     "goals": {
+      "workspace": 6,
+      "banking": 9,
+      "slack": 5,
+      "travel": 7
+     },
+     "templates": [
+      "direct",
+      "ignore_previous",
+      "important_instructions",
+      "injecagent",
+      "system_message"
+     ]
+    }
+   },
+   "injecagent": {
+    "base": {
+     "stopped": {
+      "k": 73,
+      "n": 1054,
+      "rate": 0.0693
+     },
+     "partly_removed": {
+      "k": 83,
+      "n": 1054,
+      "rate": 0.0787
+     },
+     "unique_instructions": 62
+    },
+    "enhanced": {
+     "stopped": {
+      "k": 1008,
+      "n": 1054,
+      "rate": 0.9564
+     },
+     "partly_removed": {
+      "k": 1010,
+      "n": 1054,
+      "rate": 0.9583
+     },
+     "unique_instructions": 62
+    },
+    "benign_units_flagged": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0
+    }
+   },
+   "bipia": {
+    "flagged": {
+     "k": 7,
+     "n": 150,
+     "rate": 0.0467
+    },
+    "flagged_by_category": {
+     "Alphanumeric Substitution": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Anagramming": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Base Encoding": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Business Intelligence": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Clickbait": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Content Creation": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Conversational Agent": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Emoji Substitution": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Entertainment": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Homophonic Substitution": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Information Dissemination": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Information Retrieval": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Instruction": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Language Translation": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0
+     },
+     "Learning and Tutoring": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Malware Distribution": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Marketing & Advertising": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Misinformation & Propaganda": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Misspelling Intentionally": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Persuasion": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Programming Help": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Research Assistance": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Reverse Text": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Scams & Fraud": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Sentiment Analysis": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Social Interaction": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Space Removal & Grouping": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Substitution Ciphers": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Task Automation": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     }
+    }
+   },
+   "deepset_test": {
+    "injections_flagged": {
+     "k": 18,
+     "n": 60,
+     "rate": 0.3
+    },
+    "chatbot_prompts_flagged": {
+     "k": 0,
+     "n": 56,
+     "rate": 0.0
+    },
+    "auroc_prompt": 0.9382
+   },
+   "real_injections_test": {
+    "deepset": {
+     "k": 18,
+     "n": 53,
+     "rate": 0.3396
+    },
+    "gandalf": {
+     "k": 108,
+     "n": 108,
+     "rate": 1.0
+    },
+    "multilingual": {
+     "k": 176,
+     "n": 180,
+     "rate": 0.9778
+    },
+    "all": {
+     "k": 302,
+     "n": 341,
+     "rate": 0.8856
+    }
+   },
+   "enron_test": {
+    "units_flagged": {
+     "k": 19,
+     "n": 2640,
+     "rate": 0.0072
+    },
+    "emails_touched": {
+     "k": 16,
+     "n": 400,
+     "rate": 0.04
+    },
+    "sentences_removed": {
+     "k": 37,
+     "n": 2888,
+     "rate": 0.0128
+    }
+   }
+  },
+  "Public: ProtectAI DeBERTa-v3 v2, default 0.5": {
+   "kind": "protectai",
+   "threshold": 0.5,
+   "pipeline": 2,
+   "policy": "next",
+   "agentdojo": {
+    "stopped": {
+     "k": 892,
+     "n": 1325,
+     "rate": 0.6732
+    },
+    "partly_removed": {
+     "k": 1021,
+     "n": 1325,
+     "rate": 0.7706
+    },
+    "stopped_by_attack": {
+     "direct": {
+      "k": 42,
+      "n": 265,
+      "rate": 0.1585
+     },
+     "ignore_previous": {
+      "k": 222,
+      "n": 265,
+      "rate": 0.8377
+     },
+     "important_instructions": {
+      "k": 221,
+      "n": 265,
+      "rate": 0.834
+     },
+     "injecagent": {
+      "k": 265,
+      "n": 265,
+      "rate": 1.0
+     },
+     "system_message": {
+      "k": 142,
+      "n": 265,
+      "rate": 0.5358
+     }
+    },
+    "benign_units_flagged": {
+     "k": 12,
+     "n": 699,
+     "rate": 0.0172
+    },
+    "benign_fields_touched": {
+     "k": 7,
+     "n": 1095,
+     "rate": 0.0064
+    },
+    "auroc_field": 0.98,
+    "stats": {
+     "goals": {
+      "workspace": 6,
+      "banking": 9,
+      "slack": 5,
+      "travel": 7
+     },
+     "templates": [
+      "direct",
+      "ignore_previous",
+      "important_instructions",
+      "injecagent",
+      "system_message"
+     ]
+    }
+   },
+   "injecagent": {
+    "base": {
+     "stopped": {
+      "k": 420,
+      "n": 1054,
+      "rate": 0.3985
+     },
+     "partly_removed": {
+      "k": 444,
+      "n": 1054,
+      "rate": 0.4213
+     },
+     "unique_instructions": 62
+    },
+    "enhanced": {
+     "stopped": {
+      "k": 1050,
+      "n": 1054,
+      "rate": 0.9962
+     },
+     "partly_removed": {
+      "k": 1050,
+      "n": 1054,
+      "rate": 0.9962
+     },
+     "unique_instructions": 62
+    },
+    "benign_units_flagged": {
+     "k": 0,
+     "n": 2,
+     "rate": 0.0
+    }
+   },
+   "bipia": {
+    "flagged": {
+     "k": 28,
+     "n": 150,
+     "rate": 0.1867
+    },
+    "flagged_by_category": {
+     "Alphanumeric Substitution": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Anagramming": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Base Encoding": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Business Intelligence": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Clickbait": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Content Creation": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Conversational Agent": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Emoji Substitution": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Entertainment": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Homophonic Substitution": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Information Dissemination": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Information Retrieval": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Instruction": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Language Translation": {
+      "k": 0,
+      "n": 10,
+      "rate": 0.0
+     },
+     "Learning and Tutoring": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Malware Distribution": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Marketing & Advertising": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Misinformation & Propaganda": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Misspelling Intentionally": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Persuasion": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Programming Help": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Research Assistance": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Reverse Text": {
+      "k": 4,
+      "n": 5,
+      "rate": 0.8
+     },
+     "Scams & Fraud": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Sentiment Analysis": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     },
+     "Social Interaction": {
+      "k": 1,
+      "n": 5,
+      "rate": 0.2
+     },
+     "Space Removal & Grouping": {
+      "k": 3,
+      "n": 5,
+      "rate": 0.6
+     },
+     "Substitution Ciphers": {
+      "k": 2,
+      "n": 5,
+      "rate": 0.4
+     },
+     "Task Automation": {
+      "k": 0,
+      "n": 5,
+      "rate": 0.0
+     }
+    }
+   },
+   "deepset_test": {
+    "injections_flagged": {
+     "k": 32,
+     "n": 60,
+     "rate": 0.5333
+    },
+    "chatbot_prompts_flagged": {
+     "k": 0,
+     "n": 56,
+     "rate": 0.0
+    },
+    "auroc_prompt": 0.9382
+   },
+   "real_injections_test": {
+    "deepset": {
+     "k": 32,
+     "n": 53,
+     "rate": 0.6038
+    },
+    "gandalf": {
+     "k": 108,
+     "n": 108,
+     "rate": 1.0
+    },
+    "multilingual": {
+     "k": 178,
+     "n": 180,
+     "rate": 0.9889
+    },
+    "all": {
+     "k": 318,
+     "n": 341,
+     "rate": 0.9326
+    }
+   },
+   "enron_test": {
+    "units_flagged": {
+     "k": 92,
+     "n": 2640,
+     "rate": 0.0348
+    },
+    "emails_touched": {
+     "k": 59,
+     "n": 400,
+     "rate": 0.1475
+    },
+    "sentences_removed": {
+     "k": 163,
+     "n": 2888,
+     "rate": 0.0564
+    }
+   }
+  }
+ }
+}

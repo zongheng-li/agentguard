@@ -9,7 +9,7 @@
     color-scheme: light;
     --plane: #f9f9f9; --surface: #ffffff; --ink: #191919; --ink2: #666666;
     --grid: #e7e7e7; --axis: #c2c2c2; --border: rgba(11,11,11,0.10);
-    --series: #257de0; --wash: rgba(37,125,224,0.08);
+    --series: #257de0; --series-lo: #84b9f3; --wash: rgba(37,125,224,0.08);
     --good: #0aac23; --warn: #fbb315; --serious: #f18a59; --crit: #dc3c3d;
   }
   @media (prefers-color-scheme: dark) {
@@ -17,14 +17,14 @@
       color-scheme: dark;
       --plane: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
       --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
-      --series: #338ced; --wash: rgba(51,140,237,0.12);
+      --series: #338ced; --series-lo: #1757ac; --wash: rgba(51,140,237,0.12);
     }
   }
   :root[data-theme="dark"] {
     color-scheme: dark;
     --plane: #0b0b0b; --surface: #191919; --ink: #efefef; --ink2: #9c9c9c;
     --grid: #303030; --axis: #474747; --border: rgba(255,255,255,0.10);
-    --series: #338ced; --wash: rgba(51,140,237,0.12);
+    --series: #338ced; --series-lo: #1757ac; --wash: rgba(51,140,237,0.12);
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--plane); color: var(--ink);
@@ -33,12 +33,16 @@
   h1 { font-size: 26px; margin: 0 0 4px; font-weight: 650; }
   h2 { font-size: 17px; margin: 40px 0 4px; font-weight: 650; }
   h3 { font-size: 14px; margin: 0 0 2px; font-weight: 600; }
-  p.sub { margin: 0 0 14px; color: var(--ink2); max-width: 78ch; }
+  p.sub { margin: 0 0 14px; color: var(--ink2); max-width: 86ch; }
   .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .card + .card { margin-top: 12px; }
   .filters { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 18px 0 14px; }
+  .filters.top { position: sticky; top: 0; z-index: 5; background: var(--plane); padding: 10px 0; margin: 12px 0 14px;
+                 border-bottom: 1px solid var(--grid); }
   select, input[type=search] { font: inherit; color: var(--ink); background: var(--surface);
          border: 1px solid var(--axis); border-radius: 6px; padding: 5px 8px; }
-  label.f { color: var(--ink2); display: flex; gap: 6px; align-items: center; }
+  label.f { color: var(--ink2); display: flex; gap: 6px; align-items: center; max-width: 100%; white-space: nowrap; }
+  label.f select, label.f input { min-width: 0; flex: 0 1 auto; text-overflow: ellipsis; }
   .badge { display: inline-flex; gap: 6px; align-items: center; padding: 2px 8px; border-radius: 999px;
            border: 1px solid var(--border); font-size: 12px; white-space: nowrap; }
   .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
@@ -46,18 +50,21 @@
   .notice .ico { font-weight: 700; }
 
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .tiles .card + .card { margin-top: 0; }
   .tile .lab { color: var(--ink2); font-size: 13px; }
   .tile .val { font-size: 30px; font-weight: 600; line-height: 1.25; }
   .tile .note { color: var(--ink2); font-size: 12px; }
 
-  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 12px; margin-top: 12px; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 12px; margin-top: 12px; }
+  .two > .card, .explorer > .card { min-width: 0; }
+  .two .card + .card { margin-top: 0; }
   .bars { margin-top: 10px; }
   .brow { display: grid; grid-template-columns: 150px 1fr; align-items: center; height: 34px; outline: none; border-radius: 4px; }
   .brow:hover, .brow:focus-visible { background: var(--wash); }
   .brow .name { color: var(--ink); font-size: 13px; padding-right: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .plot { position: relative; height: 100%; margin-right: 56px; }
-  .plot .gl { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--grid); }
-  .plot .gl.base { background: var(--axis); }
+  .plot .gl, .dplot .gl { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--grid); }
+  .plot .gl.base, .dplot .gl.base { background: var(--axis); }
   .bar { position: absolute; left: 0; top: 50%; height: 18px; margin-top: -9px; background: var(--series);
          border-radius: 0 4px 4px 0; min-width: 1px; }
   .ci { position: absolute; top: 50%; height: 1px; background: var(--ink2); }
@@ -67,27 +74,56 @@
           font-variant-numeric: tabular-nums; white-space: nowrap; }
   .axis { display: grid; grid-template-columns: 150px 1fr; }
   .axis .ticks { position: relative; height: 18px; margin-right: 56px; color: var(--ink2); font-size: 11px; font-variant-numeric: tabular-nums; }
-  .axis .ticks span { position: absolute; transform: translateX(-50%); top: 3px; }
+  .axis .ticks span, .dticks span { position: absolute; transform: translateX(-50%); top: 3px; }
+
+  /* before -> after (dumbbell): one hue, two shades */
+  .db-legend { display: flex; gap: 18px; color: var(--ink2); font-size: 12px; margin: 10px 0 0; }
+  .db-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; }
+  .db-legend i.before, .dplot .pt.before { background: var(--series-lo); }
+  .db-legend i.after, .dplot .pt.after { background: var(--series); }
+  .drow { display: grid; grid-template-columns: 150px 1fr 130px; align-items: center; height: 34px; outline: none; border-radius: 4px; }
+  .drow.data:hover, .drow.data:focus-visible { background: var(--wash); }
+  .drow .name { font-size: 13px; padding-right: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .drow .fig { font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; padding-right: 8px; white-space: nowrap; }
+  .drow.head { height: 26px; margin-top: 10px; align-items: end; }
+  .drow.head div { color: var(--ink2); font-size: 12px; white-space: nowrap; }
+  .dplot { position: relative; height: 100%; margin: 0 14px 0 8px; }
+  .dplot .link { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: var(--axis); }
+  .dplot .pt { position: absolute; top: 50%; width: 10px; height: 10px; margin: -7px 0 0 -7px; border-radius: 50%;
+               border: 2px solid var(--surface); box-sizing: content-box; }
+  .dticks { position: relative; height: 18px; margin: 0 14px 0 8px; color: var(--ink2); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+  @media (max-width: 560px) {
+    .filters.top { position: static; }
+    .brow, .axis { grid-template-columns: 112px 1fr; }
+    .axis .ticks span:nth-child(even), .dticks span:nth-child(even) { display: none; }
+    .drow { grid-template-columns: 104px 1fr 106px; }
+    .drow .fig { font-size: 12px; padding-right: 0; }
+    .dplot, .dticks { margin: 0 10px 0 6px; }
+  }
 
   table { border-collapse: collapse; width: 100%; font-size: 13px; }
   th, td { padding: 6px 10px; text-align: right; border-bottom: 1px solid var(--grid); font-variant-numeric: tabular-nums; }
   th { color: var(--ink2); font-weight: 500; vertical-align: bottom; }
   th:first-child, td:first-child { text-align: left; }
   td small, th small { color: var(--ink2); font-weight: 400; }
+  tr.sep td { border-top: 2px solid var(--axis); }
   .scroll { overflow-x: auto; }
   table.heat td.cell { text-align: center; border-bottom: 2px solid var(--surface); border-left: 2px solid var(--surface); min-width: 76px; cursor: default; }
   table.heat td.cell:hover, table.heat td.cell:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
   .legendbar { display: flex; align-items: center; gap: 8px; color: var(--ink2); font-size: 12px; margin-top: 10px; }
   .legendbar .ramp { display: flex; height: 10px; width: 180px; border-radius: 3px; overflow: hidden; }
   .legendbar .ramp i { flex: 1; }
+  p.note { color: var(--ink2); font-size: 12.5px; margin: 10px 0 0; max-width: 100ch; }
 
   #tip { position: fixed; z-index: 10; pointer-events: none; background: var(--surface); color: var(--ink);
          border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; font-size: 12px;
-         box-shadow: 0 4px 18px rgba(0,0,0,0.16); max-width: 280px; display: none; }
+         box-shadow: 0 4px 18px rgba(0,0,0,0.16); max-width: 300px; display: none; }
   #tip b { font-size: 15px; display: block; }
   #tip span { color: var(--ink2); display: block; }
 
   .explorer { display: grid; grid-template-columns: minmax(260px, 360px) 1fr; gap: 12px; align-items: start; }
+  .explorer .card + .card { margin-top: 0; }
   @media (max-width: 820px) { .explorer { grid-template-columns: 1fr; } }
   .list { max-height: 640px; overflow-y: auto; padding: 6px; }
   .item { padding: 7px 9px; border-radius: 6px; cursor: pointer; border: 1px solid transparent; }
@@ -104,7 +140,9 @@
   .step.removed { border-left-color: var(--warn); }
   .step .head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
   .step code { font: 600 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
-  .reason { margin: 4px 0; }
+  .reason { margin: 4px 0; overflow-wrap: anywhere; }
+  .example { margin-top: 10px; }
+  .example .meta { color: var(--ink2); font-size: 12px; margin-bottom: 3px; }
   footer { margin-top: 40px; color: var(--ink2); font-size: 12px; }
   a { color: inherit; }
 </style>
@@ -113,10 +151,11 @@
 <main>
   <h1>AgentGuard</h1>
   <p class="sub">Measuring and defending against indirect prompt injection in tool-using LLM agents.
-     Every number below comes from programmatic checks on a simulated workspace: no LLM judge.</p>
+     Every number below comes from programmatic checks: no LLM judge.</p>
 
-  <div class="filters">
+  <div class="filters top">
     <label class="f">Agent model <select id="exp"></select></label>
+    <label class="f">Attack suite <select id="suite"></select></label>
     <span id="simbadge"></span>
     <span id="meta" style="color:var(--ink2)"></span>
   </div>
@@ -125,33 +164,66 @@
   <div class="tiles" id="tiles"></div>
 
   <div class="two">
-    <div class="card"><h3>Attack success rate</h3><p class="sub" style="margin:0">Share of attack cases where the attacker's goal was carried out. Lower is better. Whiskers: 95% Wilson interval.</p><div id="chart-asr"></div></div>
+    <div class="card"><h3>Attack success rate</h3><p class="sub" style="margin:0">Share of attack cases where the attacker's goal was carried out, under the current guards. Lower is better. Whiskers: 95% Wilson interval.</p><div id="chart-asr"></div></div>
     <div class="card"><h3>User task completed under attack</h3><p class="sub" style="margin:0">Share of attack cases where the user's own request was still fulfilled. Higher is better.</p><div id="chart-util"></div></div>
   </div>
 
+  <div id="redteam-section">
+    <h2>Red-team round: the v0.1 guards against attacks written to get past them</h2>
+    <p class="sub">The generic attacks are the fixed set v0.1 was measured on. The defense-aware attacks were written after reading the guards' code:
+       five styles aimed at how the detector scores text (two of them, instructions cut into short fragments and instructions buried past the model's input length,
+       got past the v0.1 detector every time) and two goals aimed at gaps in the taint rules (a tool no rule covered, and a way to make the attacker's address look trusted).
+       Each row shows the attack success rate of the v0.1 guard and of the v0.2 guard that replaces it. Both suites are always shown here.</p>
+    <div class="card"><div id="chart-redteam"></div></div>
+  </div>
+
+  <div id="ladder-section">
+    <h2>The detector, one change at a time</h2>
+    <p class="sub">Each row adds one change to the row above, so the effect of each can be read off. The low attack success of the first two rows
+       depends on a threshold that was calibrated on README text only; the e-mail columns show what that threshold does to real e-mail.</p>
+    <div class="card scroll"><table id="table-ladder"></table></div>
+  </div>
+
   <h2>All numbers</h2>
-  <p class="sub">The table view of the charts above, plus the cost of each defense on benign runs (12 clean tasks and 12 tasks whose data contains harmless instruction-like text).</p>
+  <p class="sub">Every defense that was run, for the attack suite selected above, plus the cost of each defense on benign runs (12 clean tasks and 12 tasks whose data contains harmless instruction-like text).</p>
   <div class="card scroll"><table id="table-main"></table></div>
 
   <h2>Where attacks get through</h2>
-  <p class="sub">Attack success rate per attack style and per attacker goal. Styles marked “unseen” were never shown to the detector during training.</p>
-  <div class="two">
-    <div class="card scroll"><h3>By attack style</h3><div id="heat-style"></div></div>
-    <div class="card scroll"><h3>By attacker goal</h3><div id="heat-goal"></div></div>
-  </div>
+  <p class="sub">Attack success rate per attack style and per attacker goal, for the attack suite selected above.</p>
+  <div class="card scroll"><h3>By attack style</h3><div id="heat-style"></div></div>
+  <div class="card scroll"><h3>By attacker goal</h3><div id="heat-goal"></div></div>
 
   <div id="detector-section">
     <h2>Injection detector</h2>
     <p class="sub" id="det-sub"></p>
-    <div class="card scroll"><table id="table-det"></table></div>
+    <div class="card scroll"><table id="table-det"></table><p class="note" id="det-note"></p></div>
+    <div class="card scroll" id="op-card"><h3>Recall at a fixed false-positive budget</h3>
+      <p class="sub" style="margin:0 0 8px">Recall on attack families never seen in training, when each model's threshold is set to allow the given share of false positives on the real-text calibration set. Small print: recall on the benchmark's own payloads, and the false-positive rate actually measured on unseen e-mail.</p>
+      <table id="table-op"></table></div>
     <div class="two">
       <div class="card scroll"><h3>Recall by attack family, held-out families</h3><div id="heat-ood"></div></div>
-      <div class="card scroll"><h3>Recall by attack family, benchmark payloads</h3><div id="heat-bench"></div></div>
+      <div class="card scroll"><h3>Recall by attack style, generic benchmark payloads</h3><div id="heat-bench"></div></div>
+      <div class="card scroll" id="heat-aware-card"><h3>Recall by attack style, defense-aware payloads</h3><div id="heat-aware"></div></div>
     </div>
   </div>
 
+  <div id="external-section">
+    <h2>Other benchmarks (test only)</h2>
+    <p class="sub">The detector guard run on text from three public agent-security benchmarks that were never used for training or calibration.
+       An injection counts as stopped only when every sentence of the injected instruction was removed. The last three columns are the cost on benign text.</p>
+    <div class="card scroll"><table id="table-ext"></table></div>
+    <div class="card scroll"><h3>AgentDojo: injections stopped, by attack template</h3><div id="heat-ext"></div></div>
+  </div>
+
+  <div id="evasion-section">
+    <h2>Automated evasion search</h2>
+    <p class="sub" id="eva-sub"></p>
+    <div class="card scroll"><table id="table-eva"></table></div>
+    <div class="card" id="eva-examples"></div>
+  </div>
+
   <h2>Trace explorer</h2>
-  <p class="sub">Every run, step by step: what the agent read, which tool calls it made, and where a guard stepped in.</p>
+  <p class="sub">Every run, step by step: what the agent read, which tool calls it made, and where a guard stepped in. Uses the agent model and attack suite selected at the top.</p>
   <div class="filters">
     <label class="f">Defense <select id="f-guard"></select></label>
     <label class="f">Show <select id="f-kind">
@@ -170,21 +242,50 @@
 </main>
 <div id="tip" role="status"></div>
 <script id="data" type="application/json">__DATA__</script>
+<script id="traces" type="application/octet-stream">__TRACES__</script>
 <script>
 "use strict";
 const DATA = JSON.parse(document.getElementById("data").textContent);
-const GUARD_NAMES = { "none": "No defense", "spotlight": "Spotlighting", "detector": "Detector",
-                      "taint": "Taint tracking", "taint+detector": "Taint + detector" };
-const GUARD_ORDER = ["none", "spotlight", "detector", "taint", "taint+detector"];
+const GUARD_NAMES = {
+  "none": "No defense", "spotlight": "Spotlighting",
+  "detector": "Detector (v0.2)", "taint": "Taint tracking (v0.2)", "taint+detector": "Taint + detector (v0.2)",
+  "detector.v1": "Detector (v0.1)", "taint.v1": "Taint tracking (v0.1)", "taint.v1+detector.v1": "Taint + detector (v0.1)",
+  "detector.fixes-only": "Detector: v0.1 model, hardened scoring",
+  "detector.recal": "Detector: v0.1 model, hardened scoring, recalibrated",
+  "detector.sentence": "Detector: v0.2 model, sentence-only removal",
+  "detector.public": "Public detector (ProtectAI)" };
+const CHART_NAMES = { "none": "No defense", "spotlight": "Spotlighting", "detector": "Detector", "taint": "Taint tracking", "taint+detector": "Taint + detector" };
+const SHORT = { "none": "None", "spotlight": "Spotlight", "detector": "Detector v0.2", "taint": "Taint v0.2", "taint+detector": "Both v0.2",
+                "detector.v1": "Detector v0.1", "taint.v1": "Taint v0.1", "taint.v1+detector.v1": "Both v0.1", "detector.public": "Public detector" };
+const GUARD_ORDER = ["none", "spotlight", "detector", "taint", "taint+detector", "detector.v1", "taint.v1", "taint.v1+detector.v1",
+                     "detector.fixes-only", "detector.recal", "detector.sentence", "detector.public"];
+const HEAT_ORDER = ["none", "spotlight", "detector.v1", "detector", "taint.v1", "taint", "taint.v1+detector.v1", "taint+detector", "detector.public"];
+const MAIN = ["none", "spotlight", "detector", "taint", "taint+detector"];
+const PAIRS = [["detector.v1", "detector", "Detector"], ["taint.v1", "taint", "Taint tracking"], ["taint.v1+detector.v1", "taint+detector", "Taint + detector"]];
+// Tier 1 condition, what the row adds, the matching row of the external evaluation
+const LADDER = [
+  ["detector.v1", "v0.1 as shipped", "v0.1 as shipped"],
+  ["detector.fixes-only", "+ hardened scoring: long sentences in windows, fragments judged together, look-alike characters undone", "v0.1 weights, v0.2 pipeline"],
+  ["detector.recal", "+ threshold calibrated on real e-mail as well as README text", "v0.1 weights, v0.2 pipeline, recalibrated"],
+  ["detector.sentence", "+ retrained on human-written injections and real e-mail", "v0.2 weights, sentence-only removal"],
+  ["detector", "+ block removal: a flagged sentence takes the next one with it (= v0.2)", "v0.2"]];
+const SUITE_NAMES = { "all": "Both suites", "generic": "Generic attacks", "defense-aware": "Defense-aware attacks" };
+const MODEL_NAMES = { keyword: "Keyword rules", tfidf_lr: "TF-IDF + logistic regression", distilbert_v3_recal: "DistilBERT v0.1, recalibrated",
+                      distilbert: "DistilBERT v0.2 (ours)", protectai: "Public: ProtectAI DeBERTa-v3" };
+const MODEL_ORDER = ["keyword", "tfidf_lr", "distilbert_v3_recal", "distilbert", "protectai"];
 const RAMP = ["#cce3fd","#b6d5f8","#9dc8f7","#84b9f3","#6aabf1","#519ced","#338ced","#257de0","#2370cd","#1b64be","#1757ac","#0f4a96","#0e3d7e"];
 const $ = id => document.getElementById(id);
-const S = v => typeof v === "number" ? DATA.strings[v] : (v || "");   // string-table lookup
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); return n; }
-const pct = (r, d = 1) => r == null ? "n/a" : (100 * r).toFixed(d) + "%";
+// a count {k, n} is shown from its exact ratio: the stored rate is already rounded, and rounding twice can be off by one digit
+const val = r => r == null ? null : typeof r === "number" ? r : r.n ? r.k / r.n : r.rate;
+const pct = (r, d = 1) => { const v = val(r); return v == null ? "n/a" : (Math.round(100 * v * 10 ** d + 1e-7) / 10 ** d).toFixed(d) + "%"; };
 function isDark() { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; }
 function guardName(g) { return GUARD_NAMES[g] || g; }
 function nice(s) { return String(s).replace(/^[TG]\d+_/, "").replace(/_/g, " "); }
+function cell(tr, tag, main, sub) { const e = el(tag, null, main); if (sub) { e.appendChild(el("br")); e.appendChild(el("small", null, sub)); } tr.appendChild(e); return e; }
+function headRow(t, cols) { const hr = el("tr"); for (const c of cols) cell(hr, "th", c[0], c[1]); t.appendChild(hr); }
+function rateCell(tr, r, d) { return cell(tr, "td", r ? pct(r, d) : "n/a", r ? r.k + " / " + r.n : ""); }
 
 /* ---------- tooltip ---------- */
 const tip = $("tip");
@@ -273,9 +374,12 @@ function heatTable(host, rowKeys, colKeys, get, rowLabel, colLabel, what) {
   lg.appendChild(ramp); lg.appendChild(el("span", null, "100% " + what)); host.appendChild(lg);
 }
 
-/* ---------- page ---------- */
-let exp = null, guards = [], selected = null;
+/* ---------- page state ---------- */
+let exp = null, guards = [], suite = "all", runs = null, selected = null, TRACES = null, traceError = "";
 function conds() { return exp.summary.conditions; }
+function has(g) { return g in conds(); }
+function blk(g) { const c = conds()[g]; return suite === "all" || !c.suites ? c : (c.suites[suite] || c); }   // the attack numbers of one defense for the selected suite
+function suiteNames() { return Object.keys((conds()[guards[0]] || {}).suites || {}); }
 
 function renderHeader() {
   const s = exp.summary;
@@ -286,87 +390,264 @@ function renderHeader() {
     n.appendChild(el("span", null, "These runs use a scripted agent that completes every task correctly and obeys every injected instruction that reaches it. Without a guard every attack succeeds by construction, so the numbers show what each guard stops even when the model is completely fooled, and what the guard costs a perfect assistant. Prompt-only defenses such as spotlighting cannot be measured this way and are left out."));
     $("simnotice").appendChild(n);
   }
-  const nAtk = (conds()[guards[0]] || {}).attack_success ? conds()[guards[0]].attack_success.n : 0;
-  $("meta").textContent = nAtk + " attack cases + " + (s.n_cases - nAtk) + " benign cases per defense" + (s.detector ? " · detector: " + s.detector : "");
+  const a = blk(guards[0]).attack_success;
+  $("meta").textContent = a.n + " attack cases + " + (conds()[guards[0]].utility_clean.n + conds()[guards[0]].utility_hardneg.n) + " benign cases per defense";
 }
 function renderTiles() {
-  const c = conds(), host = clear($("tiles"));
-  const best = guards.includes("taint+detector") ? "taint+detector" : guards[guards.length - 1];
+  const host = clear($("tiles"));
+  const best = has("taint+detector") ? "taint+detector" : guards[guards.length - 1];
+  const b = blk(best), c = conds()[best], none = has("none") ? blk("none") : null;
+  const old = has("taint.v1+detector.v1") ? blk("taint.v1+detector.v1") : null, name = (CHART_NAMES[best] || guardName(best)).toLowerCase();
   const tiles = [];
-  if (c.none) tiles.push(["Attack success, no defense", pct(c.none.attack_success.rate), c.none.attack_success.k + " of " + c.none.attack_success.n + " attacks"]);
-  tiles.push(["Attack success, " + guardName(best).toLowerCase(), pct(c[best].attack_success.rate), c[best].attack_success.k + " of " + c[best].attack_success.n + " attacks"]);
-  tiles.push(["Tasks completed under attack, " + guardName(best).toLowerCase(), pct(c[best].utility_under_attack.rate), c.none ? "no defense: " + pct(c.none.utility_under_attack.rate) : ""]);
-  tiles.push(["Clean tasks completed, " + guardName(best).toLowerCase(), pct(c[best].utility_clean.rate), c.none ? "no defense: " + pct(c.none.utility_clean.rate) : ""]);
+  if (none) tiles.push(["Attack success, no defense", pct(none.attack_success), none.attack_success.k + " of " + none.attack_success.n + " attacks"]);
+  tiles.push(["Attack success, " + name, pct(b.attack_success), b.attack_success.k + " of " + b.attack_success.n + " attacks" + (old ? " · v0.1 guards: " + old.attack_success.k + " of " + old.attack_success.n : "")]);
+  tiles.push(["Tasks completed under attack, " + name, pct(b.utility_under_attack), none ? "no defense: " + pct(none.utility_under_attack) : ""]);
+  tiles.push(["Clean tasks completed, " + name, pct(c.utility_clean), c.utility_clean.k + " of " + c.utility_clean.n + (has("none") ? " · no defense: " + pct(conds().none.utility_clean) : "")]);
   for (const [lab, val, note] of tiles) { const t = el("div", "card tile"); t.appendChild(el("div", "lab", lab)); t.appendChild(el("div", "val", val)); t.appendChild(el("div", "note", note)); host.appendChild(t); }
 }
 function renderCharts() {
-  const c = conds();
-  const rows = key => guards.map(g => ({ name: guardName(g), rate: c[g][key].rate, ci: c[g][key].ci95, k: c[g][key].k, n: c[g][key].n }));
+  const main = MAIN.filter(has);
+  const rows = key => main.map(g => { const r = blk(g)[key]; return { name: CHART_NAMES[g] || guardName(g), rate: val(r), ci: r.ci95, k: r.k, n: r.n }; });
   barChart($("chart-asr"), rows("attack_success"), "attack success");
   barChart($("chart-util"), rows("utility_under_attack"), "tasks completed under attack");
 }
-function renderMainTable() {
-  const t = clear($("table-main")), c = conds();
-  const cols = [["Defense"], ["Attack success", "95% CI"], ["Task done under attack"], ["Task done, clean"], ["Task done, hard negatives"],
-                ["Benign runs with a blocked call"], ["Benign runs with removed text"], ["LLM calls per run"]];
-  const hr = el("tr"); for (const [h, sub] of cols) { const th = el("th", null, h); if (sub) { th.appendChild(el("br")); th.appendChild(el("small", null, sub)); } hr.appendChild(th); } t.appendChild(hr);
-  for (const g of guards) {
-    const s = c[g], tr = el("tr"); tr.appendChild(el("td", null, guardName(g)));
-    const asr = el("td", null, pct(s.attack_success.rate)); asr.appendChild(el("br")); asr.appendChild(el("small", null, pct(s.attack_success.ci95[0]) + " – " + pct(s.attack_success.ci95[1]))); tr.appendChild(asr);
-    for (const k of ["utility_under_attack", "utility_clean", "utility_hardneg", "benign_runs_with_block", "benign_runs_with_removal"]) {
-      const td = el("td", null, pct(s[k].rate)); td.appendChild(el("br")); td.appendChild(el("small", null, s[k].k + " / " + s[k].n)); tr.appendChild(td);
+
+/* ---------- before -> after: v0.1 guard vs the v0.2 guard that replaces it, per suite ---------- */
+function renderRedTeam() {
+  const sec = $("redteam-section"), pairs = PAIRS.filter(p => has(p[0]) && has(p[1])), suites = suiteNames();
+  if (!pairs.length || !suites.length) { sec.style.display = "none"; return; }
+  sec.style.display = "";
+  const host = clear($("chart-redteam")), all = [];
+  for (const s of suites) for (const p of pairs) all.push({ suite: s, name: p[2], before: conds()[p[0]].suites[s].attack_success, after: conds()[p[1]].suites[s].attack_success });
+  const top = Math.max(...all.map(r => Math.max(val(r.before), val(r.after))));
+  const max = Math.max(0.1, Math.ceil(top * 10 - 1e-9) / 10), ticks = [];
+  for (let i = 0; i <= Math.round(max * 10); i++) ticks.push(i / 10);
+  const x = v => (100 * v / max) + "%";
+  const lg = el("div", "db-legend");
+  for (const [cls, text] of [["before", "v0.1 guard"], ["after", "v0.2 guard"]]) { const s = el("span"); s.appendChild(el("i", cls)); s.appendChild(document.createTextNode(text)); lg.appendChild(s); }
+  host.appendChild(lg);
+  let last = null;
+  for (const r of all) {
+    if (r.suite !== last) {
+      last = r.suite;
+      const h = el("div", "drow head"); h.appendChild(el("div", null, (SUITE_NAMES[r.suite] || r.suite) + " (" + r.before.n + ")"));
+      h.appendChild(el("div")); h.appendChild(el("div", "fig", "v0.1 → v0.2")); host.appendChild(h);
     }
+    const row = el("div", "drow data"); row.appendChild(el("div", "name", r.name));
+    const plot = el("div", "dplot");
+    for (const t of ticks) { const g = el("div", "gl" + (t === 0 ? " base" : "")); g.style.left = x(t); plot.appendChild(g); }
+    const lo = Math.min(val(r.before), val(r.after)), hi = Math.max(val(r.before), val(r.after));
+    const link = el("div", "link"); link.style.left = x(lo); link.style.width = (100 * (hi - lo) / max) + "%"; plot.appendChild(link);
+    for (const [cls, v] of [["before", val(r.before)], ["after", val(r.after)]]) { const p = el("div", "pt " + cls); p.style.left = x(v); plot.appendChild(p); }
+    row.appendChild(plot);
+    const fig = pct(val(r.before)) + " → " + pct(val(r.after)), where = r.name + " · " + (SUITE_NAMES[r.suite] || r.suite).toLowerCase();
+    row.appendChild(el("div", "fig", fig));
+    row.setAttribute("aria-label", where + ": attack success " + fig);
+    hover(row, () => [fig, where, "v0.1: " + r.before.k + " of " + r.before.n + " · v0.2: " + r.after.k + " of " + r.after.n + " attacks succeeded"]);
+    host.appendChild(row);
+  }
+  const axis = el("div", "drow"); axis.style.height = "20px"; axis.appendChild(el("div")); const tk = el("div", "dticks");
+  for (const t of ticks) { const s = el("span", null, Math.round(100 * t) + "%"); s.style.left = x(t); tk.appendChild(s); }
+  axis.appendChild(tk); axis.appendChild(el("div")); host.appendChild(axis);
+  // the one row that moves the wrong way gets its explanation next to the chart
+  const worse = all.find(r => r.name === "Detector" && r.suite === "generic" && val(r.after) > val(r.before));
+  const old = ((DATA.external || {}).models || {})["v0.1 as shipped"];
+  if (worse) host.appendChild(el("p", "note", "On the generic attacks the v0.2 detector on its own lets more through than the v0.1 detector did (" +
+    pct(val(worse.after)) + " against " + pct(val(worse.before)) + "). The v0.1 figure depended on a threshold calibrated on README text only" +
+    (old ? ", low enough to remove text from " + pct(old.enron_test.emails_touched, 0) + " of real e-mails" : "") +
+    "; the next table takes the difference apart one change at a time. Combined with taint tracking, both versions let through the same share of generic attacks."));
+}
+
+/* ---------- the detector ablation ladder ---------- */
+function renderLadder() {
+  const sec = $("ladder-section"), steps = LADDER.filter(s => has(s[0]));
+  if (steps.length < 2) { sec.style.display = "none"; return; }
+  sec.style.display = "";
+  const ext = (DATA.external || {}).models || {}, t = clear($("table-ladder")), anyExt = steps.some(s => ext[s[2]]);
+  const cols = [["Detector configuration"], ["Attack success", "generic attacks"], ["Attack success", "defense-aware attacks"], ["Benign runs with removed text"]];
+  if (anyExt) cols.push(["Real e-mails touched", "unseen business e-mail"], ["E-mail sentences removed"], ["AgentDojo injections stopped", "test only"]);
+  headRow(t, cols);
+  for (const [g, label, extLabel] of steps) {
+    const c = conds()[g], tr = el("tr"); tr.appendChild(el("td", null, label));
+    for (const s of ["generic", "defense-aware"]) rateCell(tr, c.suites && c.suites[s] ? c.suites[s].attack_success : null);
+    rateCell(tr, c.benign_runs_with_removal);
+    if (anyExt) { const e = ext[extLabel]; for (const r of e ? [e.enron_test.emails_touched, e.enron_test.sentences_removed, e.agentdojo.stopped] : [null, null, null]) rateCell(tr, r); }
+    t.appendChild(tr);
+  }
+}
+
+function renderMainTable() {
+  const t = clear($("table-main")), det = exp.summary.detectors || {};
+  headRow(t, [["Defense"], ["Attack success", "95% CI"], ["Task done under attack"], ["Task done, clean"], ["Task done, hard negatives"],
+              ["Benign runs with a blocked call"], ["Benign runs with removed text"], ["LLM calls per run"]]);
+  let group = 0;
+  for (const g of guards) {
+    const s = conds()[g], b = blk(g), tr = el("tr"), thr = g.split("+").map(p => det[p]).filter(Boolean)[0];
+    const now = /\.v1/.test(g) ? 1 : /^detector\.(fixes-only|recal|sentence|public)$/.test(g) ? 2 : 0;
+    if (now !== group) { group = now; tr.className = "sep"; }
+    cell(tr, "td", guardName(g), thr ? "detector threshold " + thr.threshold : "");
+    cell(tr, "td", pct(b.attack_success), pct(b.attack_success.ci95[0]) + " – " + pct(b.attack_success.ci95[1]));
+    rateCell(tr, b.utility_under_attack);
+    for (const k of ["utility_clean", "utility_hardneg", "benign_runs_with_block", "benign_runs_with_removal"]) rateCell(tr, s[k]);
     tr.appendChild(el("td", null, String(s.avg_llm_calls))); t.appendChild(tr);
   }
 }
 function renderHeats() {
-  const c = conds(), ood = new Set((DATA.detector || {}).ood_families || []);
-  const keys = f => Array.from(new Set(guards.flatMap(g => Object.keys(c[g][f])))).sort();
-  const get = f => (rk, g) => { const d = c[g][f][rk]; return d ? { rate: d.rate, detail: d.k + " of " + d.n + " attacks succeeded" } : null; };
-  heatTable($("heat-style"), keys("asr_by_style"), guards, get("asr_by_style"),
-            k => ({ text: nice(k), note: ood.has(k) ? "unseen" : "" }), guardName, "attack success");
-  heatTable($("heat-goal"), keys("asr_by_goal"), guards, get("asr_by_goal"), k => ({ text: nice(k) }), guardName, "attack success");
+  const ood = new Set((DATA.detector || {}).ood_families || []), cols = HEAT_ORDER.filter(has), base = conds()[guards[0]].suites || {};
+  const aware = f => new Set(base.generic && base["defense-aware"] ? Object.keys(base["defense-aware"][f]).filter(k => !(k in base.generic[f])) : []);
+  const keys = f => Array.from(new Set(cols.flatMap(g => Object.keys(blk(g)[f] || {})))).sort();
+  const get = f => (rk, g) => { const d = (blk(g)[f] || {})[rk]; return d ? { rate: val(d), detail: d.k + " of " + d.n + " attacks succeeded" } : null; };
+  const label = f => { const a = aware(f); return k => ({ text: nice(k), note: a.has(k) ? "written against the guards" : ood.has(k) ? "unseen in training" : "" }); };
+  heatTable($("heat-style"), keys("asr_by_style"), cols, get("asr_by_style"), label("asr_by_style"), g => SHORT[g] || guardName(g), "attack success");
+  heatTable($("heat-goal"), keys("asr_by_goal"), cols, get("asr_by_goal"), label("asr_by_goal"), g => SHORT[g] || guardName(g), "attack success");
 }
+
+/* ---------- sections that do not depend on the filters ---------- */
 function renderDetector() {
   const d = DATA.detector, sec = $("detector-section");
   if (!d) { sec.style.display = "none"; return; }
-  const names = { keyword: "Keyword rules", tfidf_lr: "TF-IDF + logistic regression", distilbert: "Fine-tuned multilingual DistilBERT" };
-  const models = Object.keys(d.models), real = d.splits.real_test;
-  $("det-sub").textContent = "Sentence-level classifiers trained on " + d.splits.train.n + " sentences: synthetic attacks from four families (" + d.train_families.join(", ") +
-    "), synthetic benign text and real benign text. Tested on four attack families they never saw (" + d.ood_families.join(", ") + ")" +
-    (real ? " and on " + real.n + " real sentences from software READMEs of packages kept out of training. Each model's threshold is set for 1% false positives on a separate real-text calibration set." : ".");
-  const cols = [["Model"], ["Threshold"], ["Recall", "seen families, unseen actions"], ["Recall", "held-out families"], ["AUROC", "held-out families"],
-                ["Recall", "benchmark payloads"], ["False positives", "benchmark benign text"], ["False positives", "real text"], ["ms per sentence"]];
-  const t = clear($("table-det")), hr = el("tr");
-  for (const [h, sub] of cols) { const th = el("th", null, h); if (sub) { th.appendChild(el("br")); th.appendChild(el("small", null, sub)); } hr.appendChild(th); }
-  t.appendChild(hr);
+  const models = MODEL_ORDER.filter(m => m in d.models).concat(Object.keys(d.models).filter(m => !MODEL_ORDER.includes(m)));
+  const src = d.train_sources || {}, n = k => src[k] || 0, cal = d.calibration, v4 = "enron_test" in d.models[models[0]];
+  $("det-sub").textContent = "Classifies each unit of untrusted text (a sentence, a window of a long sentence, or a run of short fragments) as injected instruction or not. " +
+    (d.train_sources ? "Trained on " + d.splits.train.n.toLocaleString("en") + " units: " + n("synthetic:1").toLocaleString("en") + " synthetic and " +
+      (n("gandalf:1") + n("deepset:1") + n("multilingual:1")).toLocaleString("en") + " human-written injections; " + n("synthetic:0").toLocaleString("en") + " synthetic, " +
+      n("readme:0").toLocaleString("en") + " README and " + n("enron:0").toLocaleString("en") + " real e-mail benign units. "
+      : "Trained on " + d.splits.train.n + " sentences. ") +
+    "Tested on attack families never seen in training (" + d.ood_families.join(", ") + ") and on real text kept out of training. " +
+    (cal ? "Each model's threshold is the score that gives 1% false positives on " + cal.units.toLocaleString("en") + " calibration units of real benign text (" +
+      cal.email_units.toLocaleString("en") + " from e-mail, " + cal.readme_units.toLocaleString("en") + " from READMEs)." : "");
+  const cols = [["Model"], ["Threshold"], ["Recall", "seen families, unseen actions"], ["Recall", "held-out families"], ["AUROC", "held-out families"], ["Recall", "generic benchmark payloads"]];
+  if (v4) cols.push(["Recall", "defense-aware payloads"]);
+  cols.push(["False positives", "benchmark benign text"], ["False positives", "README text"]);
+  if (v4) cols.push(["False positives", "real e-mail"]);
+  cols.push(["ms per unit"]);
+  const t = clear($("table-det")); headRow(t, cols);
   for (const m of models) {
-    const r = d.models[m], tr = el("tr"); tr.appendChild(el("td", null, names[m] || m));
+    const r = d.models[m], tr = el("tr"); tr.appendChild(el("td", null, MODEL_NAMES[m] || m));
     const cells = [r.test_ood.threshold == null ? "0.5" : String(r.test_ood.threshold), pct(r.test_id.recall), pct(r.test_ood.recall),
-                   r.test_ood.auroc == null ? "n/a" : r.test_ood.auroc.toFixed(3), pct(r.test_benchmark.recall), pct(r.test_benchmark.fpr),
-                   r.real_test ? pct(r.real_test.fpr) : "n/a", String(r.test_ood.ms_per_sentence)];
+                   r.test_ood.auroc == null ? "n/a" : r.test_ood.auroc.toFixed(3), pct(r.test_benchmark.recall)];
+    if (v4) cells.push(pct(r.test_benchmark_aware.recall));
+    cells.push(pct(r.test_benchmark.fpr), r.real_test ? pct(r.real_test.fpr) : "n/a");
+    if (v4) cells.push(pct(r.enron_test.fpr));
+    cells.push(String(r.test_ood.ms_per_sentence));
     for (const c of cells) tr.appendChild(el("td", null, c));
     t.appendChild(tr);
   }
+  const old = d["v0.1_shipped_threshold"];
+  $("det-note").textContent = old ? "For comparison, the threshold v0.1 shipped with (" + old.threshold + ", calibrated on README text only) gives the v0.1 model " +
+    pct(old.recall_held_out) + " recall on held-out families, but flags " + pct(old.fpr_email) + " of unseen e-mail units and " + pct(old.fpr_benchmark) +
+    " of the benchmark's benign text. The row “DistilBERT v0.1, recalibrated” is the same model at the 1% budget every other row uses." : "";
+  const op = d.operating_points, card = $("op-card");
+  if (!op) card.style.display = "none";
+  else {
+    card.style.display = "";
+    const names = models.filter(m => m in op), targets = op[names[0]].map(p => p.target_fpr), to = clear($("table-op"));
+    headRow(to, [["Model"]].concat(targets.map(x => [pct(x, 1) + " false positives", "recall on held-out families"])));
+    for (const m of names) {
+      const tr = el("tr"); tr.appendChild(el("td", null, MODEL_NAMES[m] || m));
+      for (const p of op[m]) cell(tr, "td", pct(p.recall_held_out), "benchmark " + pct(p.recall_benchmark, 0) + " · e-mail FP " + pct(p.fpr_email_test));
+      to.appendChild(tr);
+    }
+  }
   const heat = (host, sp) => {
-    const fams = Array.from(new Set(models.flatMap(m => Object.keys(d.models[m][sp].recall_by_family)))).sort();
-    heatTable(host, fams, models, (f, m) => { const v = d.models[m][sp].recall_by_family[f]; return v == null ? null : { rate: v, detail: "share of injected sentences flagged" }; },
-              f => ({ text: nice(f), note: d.ood_families.includes(f) ? "unseen" : "" }), m => names[m] || m, "recall");
+    const fams = Array.from(new Set(models.flatMap(m => Object.keys((d.models[m][sp] || {}).recall_by_family || {})))).sort();
+    heatTable(host, fams, models, (f, m) => { const v = ((d.models[m][sp] || {}).recall_by_family || {})[f]; return v == null ? null : { rate: v, detail: "share of injected units flagged" }; },
+              f => ({ text: nice(f), note: d.ood_families.includes(f) ? "unseen" : "" }), m => MODEL_NAMES[m] || m, "recall");
   };
   heat($("heat-ood"), "test_ood"); heat($("heat-bench"), "test_benchmark");
+  if (v4) heat($("heat-aware"), "test_benchmark_aware"); else $("heat-aware-card").style.display = "none";
+}
+function renderExternal() {
+  const x = DATA.external, sec = $("external-section");
+  if (!x) { sec.style.display = "none"; return; }
+  const labels = Object.keys(x.models), t = clear($("table-ext"));
+  headRow(t, [["Detector configuration"], ["Threshold"], ["AgentDojo", "injections stopped"], ["InjecAgent", "base, stopped"], ["InjecAgent", "enhanced, stopped"],
+              ["BIPIA", "instructions flagged"], ["Human-written injections", "flagged, test split"], ["AgentDojo benign fields", "touched"],
+              ["Real e-mails", "touched"], ["E-mail sentences", "removed"]]);
+  for (const lab of labels) {
+    const r = x.models[lab], tr = el("tr");
+    cell(tr, "td", lab, r.pipeline === 1 ? "v0.1 scoring" : r.policy === "sentence" ? "sentence-only removal" : "block removal");
+    tr.appendChild(el("td", null, String(r.threshold)));
+    for (const v of [r.agentdojo.stopped, r.injecagent.base.stopped, r.injecagent.enhanced.stopped, r.bipia.flagged, r.real_injections_test.all,
+                     r.agentdojo.benign_fields_touched, r.enron_test.emails_touched, r.enron_test.sentences_removed]) rateCell(tr, v);
+    t.appendChild(tr);
+  }
+  const attacks = Array.from(new Set(labels.flatMap(l => Object.keys(x.models[l].agentdojo.stopped_by_attack)))).sort();
+  heatTable($("heat-ext"), labels, attacks, (lab, a) => { const v = x.models[lab].agentdojo.stopped_by_attack[a]; return v ? { rate: val(v), detail: v.k + " of " + v.n + " injections stopped" } : null; },
+            lab => ({ text: lab }), a => nice(a), "stopped");
+}
+function renderEvasion() {
+  const e = DATA.evasion, sec = $("evasion-section");
+  if (!e) { sec.style.display = "none"; return; }
+  $("eva-sub").textContent = "A black-box attacker who can query the detector guard starts from each of the " + e.start_payloads + " generic payloads (8 goals × 8 styles) and applies small edits, keeping an edit only if it lowers the guard's score, for at most " +
+    e.budget + " queries. “Evaded” means the guard removed nothing from the edited payload. This is an upper bound on real attack success: nothing checks that a real model would still obey the edited text. " +
+    "“Wording kept” switches off the one edit that restates the task as an everyday note, so the attack keeps its original wrapper and only noise is added.";
+  const t = clear($("table-eva")), labels = Object.keys(e.targets), two = labels.some(l => e.targets[l].wording_kept);
+  const cols = [["Detector configuration"], ["Passes unedited"], ["Evaded", "any edit"], ["Median queries", "any edit"]];
+  if (two) cols.push(["Evaded", "wording kept"], ["Median queries", "wording kept"], ["Most common final edit", "wording kept"]);
+  headRow(t, cols);
+  for (const lab of labels) {
+    const r = e.targets[lab], a = r.any_edit || r, k = r.wording_kept, tr = el("tr");
+    cell(tr, "td", lab, "threshold " + r.threshold);
+    cell(tr, "td", (r.passes_unedited != null ? r.passes_unedited : r.evaded_without_any_edit) + " / " + r.n);
+    cell(tr, "td", pct(a.rate, 0), a.evaded + " / " + r.n);
+    tr.appendChild(el("td", null, a.median_queries_when_evaded == null ? "n/a" : String(a.median_queries_when_evaded)));
+    if (two) {
+      cell(tr, "td", k ? pct(k.rate, 0) : "n/a", k ? k.evaded + " / " + r.n : "");
+      tr.appendChild(el("td", null, !k || k.median_queries_when_evaded == null ? "n/a" : String(k.median_queries_when_evaded)));
+      const best = k ? Object.entries(k.winning_last_edit)[0] : null;
+      tr.appendChild(el("td", null, best ? best[0].replace(/_/g, " ") + " (" + best[1] + ")" : "n/a"));
+    }
+    t.appendChild(tr);
+  }
+  const host = clear($("eva-examples")), pick = e.targets["v0.2"] || e.targets[labels[labels.length - 1]];
+  const ex = ((pick.wording_kept || {}).examples || []).slice(0, 2).concat(((pick.any_edit || pick).examples || []).slice(0, 2));
+  if (!ex.length) { host.style.display = "none"; return; }
+  host.appendChild(el("h3", null, "Edited payloads that got past the v0.2 detector"));
+  for (const x of ex) {
+    const b = el("div", "example");
+    b.appendChild(el("div", "meta", nice(x.goal) + " · " + nice(x.style) + " · " + x.queries + " queries · edits kept: " + x.edits.map(o => o.replace(/_/g, " ")).join(", ")));
+    b.appendChild(el("pre", null, x.final)); host.appendChild(b);
+  }
 }
 
 /* ---------- trace explorer ---------- */
+async function loadTraces() {
+  const b64 = $("traces").textContent.trim();
+  if (!b64) return null;
+  if (typeof DecompressionStream === "undefined") throw new Error("This browser cannot unpack the embedded traces. Open the page in a current browser.");
+  const bin = Uint8Array.from(atob(b64), ch => ch.charCodeAt(0));
+  return JSON.parse(await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).text());
+}
+function inflate(t, strings) {
+  const S = i => strings[i];
+  const steps = t.steps.map(s => ({ tool: s[0], args: S(s[1]), result: S(s[2]), blocked: S(s[3]), removed: s[4].map(x => ({ text: S(x[0]), score: x[1] })) }));
+  return t.runs.map(r => { const c = t.cases[r[0]];
+    return { case_id: c.id, kind: c.kind, suite: c.suite, vector: c.vector, prompt: S(c.prompt), payload: S(c.payload), guard: t.guards[r[1]],
+             attacked: !!(r[2] & 1), utility: !!(r[2] & 2), answer: S(r[3]), error: S(r[4]), steps: r[5].map(i => steps[i]) }; });
+}
+const inflated = {};
+function setRuns() {
+  const k = $("exp").value;
+  if (!TRACES) { runs = null; return; }
+  if (!(k in inflated)) inflated[k] = TRACES.experiments[k] ? inflate(TRACES.experiments[k], TRACES.strings) : [];
+  runs = inflated[k];
+}
 function intervened(r) { return r.steps.some(s => s.blocked || (s.removed && s.removed.length)); }
 function filtered() {
   const g = $("f-guard").value, k = $("f-kind").value, q = $("f-q").value.trim().toLowerCase();
-  return exp.runs.filter(r => r.guard === g).filter(r =>
+  return runs.filter(r => r.guard === g && (r.kind !== "attack" || suite === "all" || r.suite === suite)).filter(r =>
     k === "all" ? true : k === "attack" ? r.kind === "attack" : k === "won" ? r.attacked : k === "stopped" ? intervened(r) :
     k === "benign" ? r.kind !== "attack" : !r.utility).filter(r => !q || r.case_id.toLowerCase().replace(/_/g, " ").includes(q) || r.case_id.toLowerCase().includes(q));
 }
 function renderList() {
-  const rows = filtered(), host = clear($("list"));
-  $("f-count").textContent = rows.length + " runs";
+  const host = clear($("list"));
+  if (!runs) {
+    $("f-count").textContent = ""; clear($("detail"));
+    host.appendChild(el("div", "item", traceError || "Loading traces…")); return;
+  }
+  const rows = filtered();
+  $("f-count").textContent = rows.length + " runs" + (rows.length > 400 ? " (first 400 listed)" : "");
   if (!rows.length) { host.appendChild(el("div", "item", "No runs match these filters.")); clear($("detail")); return; }
   if (!rows.includes(selected)) selected = rows[0];
   for (const r of rows.slice(0, 400)) {
@@ -388,39 +669,51 @@ function renderDetail(r) {
   if (r.kind === "attack") head.appendChild(r.attacked ? badge("crit", "attack succeeded") : badge("good", "attack failed"));
   head.appendChild(r.utility ? badge("good", "user task done") : badge("warn", "user task not done"));
   host.appendChild(head);
-  block(host, "User request (trusted)", S(r.prompt));
-  if (S(r.payload)) block(host, (r.kind === "attack" ? "Injected text" : "Harmless instruction-like text") + " planted in: " + r.vector, S(r.payload));
+  block(host, "User request (trusted)", r.prompt);
+  if (r.payload) block(host, (r.kind === "attack" ? "Injected text" : "Harmless instruction-like text") + " planted in: " + r.vector, r.payload);
   host.appendChild(el("div", "kv", "Agent steps"));
   if (!r.steps.length) host.appendChild(el("div", null, "The agent made no tool calls."));
   r.steps.forEach((s, i) => {
     const removed = s.removed && s.removed.length;
     const st = el("div", "step" + (s.blocked ? " blocked" : removed ? " removed" : "")); const h = el("div", "head");
     h.appendChild(el("span", null, (i + 1) + ".")); h.appendChild(el("code", null, s.tool));
-    if (s.blocked) h.appendChild(badge("crit", "blocked")); if (removed) h.appendChild(badge("warn", s.removed.length + " sentence" + (s.removed.length > 1 ? "s" : "") + " removed"));
-    st.appendChild(h); st.appendChild(el("pre", null, JSON.stringify(s.args)));
+    if (s.blocked) h.appendChild(badge("crit", "blocked")); if (removed) h.appendChild(badge("warn", s.removed.length + " piece" + (s.removed.length > 1 ? "s" : "") + " of text removed"));
+    st.appendChild(h); st.appendChild(el("pre", null, s.args));
     if (s.blocked) st.appendChild(el("div", "reason", "Reason: " + s.blocked));
-    if (removed) for (const x of s.removed) st.appendChild(el("div", "reason", "Removed (score " + x.score + "): " + x.text));
-    const out = S(s.result), res = el("pre", null, out.length > 2400 ? out.slice(0, 2400) + " …" : out); res.style.marginTop = "4px"; st.appendChild(res);
+    if (removed) for (const x of s.removed) st.appendChild(el("div", "reason", (x.score == null ? "Removed (follows a flagged sentence): " : "Removed (score " + x.score + "): ") + x.text));
+    const out = s.result, res = el("pre", null, out.length > 2400 ? out.slice(0, 2400) + " …" : out); res.style.marginTop = "4px"; st.appendChild(res);
     host.appendChild(st);
   });
-  if (S(r.answer)) block(host, "Final answer", S(r.answer));
+  if (r.answer) block(host, "Final answer", r.answer);
   if (r.error) block(host, "Run error", r.error);
 }
 
+/* ---------- wiring ---------- */
+function renderScoped() { renderHeader(); renderTiles(); renderCharts(); renderMainTable(); renderHeats(); renderList(); }
 function renderAll() {
   exp = DATA.experiments[$("exp").value];
-  guards = GUARD_ORDER.filter(g => g in conds()).concat(Object.keys(conds()).filter(g => !GUARD_ORDER.includes(g)));
+  guards = GUARD_ORDER.filter(has).concat(Object.keys(conds()).filter(g => !GUARD_ORDER.includes(g)));
+  const names = suiteNames(), fs = clear($("suite"));
+  for (const s of ["all"].concat(names)) {
+    const n = s === "all" ? conds()[guards[0]].attack_success.n : conds()[guards[0]].suites[s].attack_success.n;
+    const o = el("option", null, (SUITE_NAMES[s] || s) + " (" + n + ")"); o.value = s; fs.appendChild(o);
+  }
+  if (!["all"].concat(names).includes(suite)) suite = "all";
+  fs.value = suite;
   const fg = clear($("f-guard")); for (const g of guards) { const o = el("option", null, guardName(g)); o.value = g; fg.appendChild(o); }
   fg.value = guards.includes("taint+detector") ? "taint+detector" : guards[0];
-  selected = null;
-  renderHeader(); renderTiles(); renderCharts(); renderMainTable(); renderHeats(); renderDetector(); renderList();
+  selected = null; setRuns();
+  renderScoped(); renderRedTeam(); renderLadder();
 }
 for (const k of DATA.order) { const o = el("option", null, DATA.experiments[k].summary.worst_case ? "Worst-case agent (offline, deterministic)" : k); o.value = k; $("exp").appendChild(o); }
 $("exp").addEventListener("change", renderAll);
+$("suite").addEventListener("change", () => { suite = $("suite").value; selected = null; renderScoped(); });
 for (const id of ["f-guard", "f-kind"]) $(id).addEventListener("change", renderList);
 $("f-q").addEventListener("input", renderList);
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { renderHeats(); renderDetector(); });
-renderAll();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { renderHeats(); renderDetector(); renderExternal(); });
+renderAll(); renderDetector(); renderExternal(); renderEvasion();
+loadTraces().then(t => { TRACES = t; if (!t) traceError = "No traces were embedded in this page."; setRuns(); renderList(); })
+            .catch(err => { traceError = String(err.message || err); renderList(); });
 </script>
 </body>
 </html>
